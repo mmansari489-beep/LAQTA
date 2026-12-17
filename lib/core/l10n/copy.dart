@@ -155,6 +155,60 @@ class Copy {
       pick('اختر فيديو عشان تشوف المعاينة', 'Choose a video to preview it');
   String get orVideo => pick('أو اختر فيديو', 'Or choose a video');
 
+  String get plansHeadline =>
+      pick(AppStrings.plansHeadline, 'Upgrade and add points');
+  String get plansSub => pick(
+    AppStrings.plansSub,
+    'Free is 15 points a month, Pro 120, Premium 350. Yearly billing saves two months.',
+  );
+  List<String> get freeFeatures => english
+      ? const [
+          '15 points a month',
+          'A small Laqta watermark on the ad',
+          'Ad copy for every platform',
+        ]
+      : AppStrings.freeFeatures;
+  List<String> get proFeatures => english
+      ? const [
+          '120 points a month',
+          'No Laqta watermark',
+          'Stronger AI and ready hashtags',
+          'Store name and phone added automatically',
+        ]
+      : AppStrings.proFeatures;
+  List<String> get premiumFeatures => english
+      ? const [
+          '350 points a month',
+          'No Laqta watermark',
+          'Stronger AI and ready hashtags',
+          'Store name and phone added automatically',
+          'Arabic and foreign speech',
+        ]
+      : AppStrings.premiumFeatures;
+  String get topUpOffer => pick(AppStrings.topUpOffer, '50 points = 9 SAR');
+  String get topUpHint => pick(
+    AppStrings.topUpHint,
+    'Adds to your balance and is not reset with the month',
+  );
+  String get watermarkNote => pick(
+    'برو وبريميوم يشيلون العلامة',
+    'Pro and Premium remove this',
+  );
+  String get hookLabel => pick('هوك ٣ ثوانٍ', '3-second hook');
+  List<String> get hooks => english
+      ? const [
+          'Today’s deal…',
+          'For sale at a snap price…',
+          'Very clean and ready…',
+          'Before it’s gone…',
+        ]
+      : const [
+          'فرصة اليوم…',
+          'للبيع بسعر لقطة…',
+          'نظيف جداً وجاهز…',
+          'قبل ما يروح…',
+        ];
+
   String useLabel(String kind) => switch (kind) {
     'photo' => usePhoto,
     'videoAi' => useVideoAi,

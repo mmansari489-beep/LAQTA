@@ -1,4 +1,5 @@
 import 'package:laqta/core/l10n/app_strings.dart';
+import 'package:laqta/core/l10n/copy.dart';
 import 'package:laqta/core/l10n/labels.dart';
 import 'package:laqta/core/theme/app_colors.dart';
 
@@ -122,10 +123,10 @@ class _PlansPageState extends State<PlansPage> {
                   ),
                   const SizedBox(height: 8),
                 ],
-                const Text(
-                  AppStrings.plansHeadline,
+                Text(
+                  Copy.of(context).plansHeadline,
                   textAlign: TextAlign.center,
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontWeight: FontWeight.w900,
                     fontSize: 24,
                     height: 1.3,
@@ -133,10 +134,10 @@ class _PlansPageState extends State<PlansPage> {
                   ),
                 ),
                 const SizedBox(height: 4),
-                const Text(
-                  AppStrings.plansSub,
+                Text(
+                  Copy.of(context).plansSub,
                   textAlign: TextAlign.center,
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontWeight: FontWeight.w700,
                     height: 1.4,
                     color: AppColors.white,
@@ -159,7 +160,7 @@ class _PlansPageState extends State<PlansPage> {
                 badge: AppStrings.free,
                 price: _price(PlanTier.free),
                 unit: _unit(PlanTier.free),
-                features: AppStrings.freeFeatures,
+                features: Copy.of(context).freeFeatures,
                 equivalence: planEquivalence(PlanTier.free),
                 footerChip: AppStrings.currentPlan,
               ),
@@ -168,7 +169,7 @@ class _PlansPageState extends State<PlansPage> {
                 badge: AppStrings.pro,
                 price: _price(PlanTier.pro),
                 unit: _unit(PlanTier.pro),
-                features: AppStrings.proFeatures,
+                features: Copy.of(context).proFeatures,
                 equivalence: planEquivalence(PlanTier.pro),
                 footer: _subscribeButton(PlanTier.pro),
               ),
@@ -179,26 +180,19 @@ class _PlansPageState extends State<PlansPage> {
                 price: _price(PlanTier.premium),
                 unit: _unit(PlanTier.premium),
                 highlighted: true,
-                features: AppStrings.premiumFeatures,
+                features: Copy.of(context).premiumFeatures,
                 equivalence: planEquivalence(PlanTier.premium),
                 footer: _subscribeButton(PlanTier.premium),
-              ),
-              const SizedBox(height: 16),
-              _PlanCard(
-                badge: AppStrings.business,
-                tag: AppStrings.forBusinesses,
-                price: _price(PlanTier.business),
-                unit: _unit(PlanTier.business),
-                features: AppStrings.businessFeatures,
-                equivalence: planEquivalence(PlanTier.business),
-                footer: _subscribeButton(PlanTier.business),
               ),
               const SizedBox(height: 16),
               _PlanCard(
                 badge: AppStrings.topUpTitle,
                 price: '${CreditTopUp.priceSar}',
                 unit: AppStrings.sar,
-                features: const [AppStrings.topUpOffer, AppStrings.topUpHint],
+                features: [
+                  Copy.of(context).topUpOffer,
+                  Copy.of(context).topUpHint,
+                ],
                 equivalence: topUpEquivalence(),
                 footer: _storeButton(
                   AppStrings.topUpNow,
@@ -352,7 +346,12 @@ class _PlanCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Text(unit, style: const TextStyle(fontWeight: FontWeight.w800)),
+              Flexible(
+                child: Text(
+                  unit,
+                  style: const TextStyle(fontWeight: FontWeight.w800),
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 12),
@@ -411,16 +410,17 @@ class _PlanCard extends StatelessWidget {
 class _CostsCard extends StatelessWidget {
   const _CostsCard();
 
-  static const _lines = [
-    AppStrings.costPhotoAd,
-    AppStrings.costQuickEdit,
-    AppStrings.costCaptions,
-    AppStrings.costVoice,
-    AppStrings.costBackground,
-  ];
-
   @override
   Widget build(BuildContext context) {
+    final lines = [
+      AppStrings.costPhotoAd,
+      AppStrings.costQuickEdit,
+      AppStrings.costBackground,
+      AppStrings.costVideoManual,
+      AppStrings.costVoice,
+      AppStrings.costCaptions,
+      AppStrings.costVideoAi,
+    ];
     return OutlineBox(
       color: AppColors.white,
       radius: 24,
@@ -433,7 +433,7 @@ class _CostsCard extends StatelessWidget {
             style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18),
           ),
           const SizedBox(height: 10),
-          for (final line in _lines)
+          for (final line in lines)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: Text(

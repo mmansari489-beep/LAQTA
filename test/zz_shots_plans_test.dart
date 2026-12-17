@@ -81,7 +81,7 @@ void main() {
 
   testWidgets('render monthly plans screenshot', (tester) async {
     await _pumpPlans(tester, yearly: false);
-    expect(find.text(AppStrings.business), findsOneWidget);
+    expect(find.text(AppStrings.business), findsNothing);
     expect(find.text('19'), findsOneWidget);
     expect(find.text(AppStrings.topUpOffer), findsOneWidget);
     await _saveShot(tester, '/workspace/laqta-shots-navy/05-plans.png');
@@ -89,9 +89,8 @@ void main() {
 
   testWidgets('render yearly plans screenshot', (tester) async {
     await _pumpPlans(tester, yearly: true);
-    expect(find.text(AppStrings.business), findsOneWidget);
+    expect(find.text(AppStrings.business), findsNothing);
     expect(find.text('190'), findsOneWidget);
-    expect(find.text('990'), findsOneWidget);
     expect(find.text(AppStrings.topUpOffer), findsOneWidget);
     await _saveShot(tester, '/workspace/laqta-shots-navy/05-plans-yearly.png');
   }, skip: !enabled || (mode != 'all' && mode != 'yearly'));

@@ -94,7 +94,7 @@ abstract final class AppStrings {
   static const plansTitle = 'الباقات';
   static const plansHeadline = 'رقّي حسابك واشحن نقاطك';
   static const plansSub =
-      'المجانية ١٥ نقطة في اليوم، برو ٣٠٠، بريميوم ١٠٠٠، وأعمال ٣٥٠٠ نقطة في الشهر — والدفع السنوي يوفّر شهرين';
+      'المجانية ١٥ نقطة في الشهر، برو ١٢٠، وبريميوم ٣٥٠. الدفع السنوي يوفّر شهرين';
   static const free = 'المجانية';
   static const currentPlan = 'خطتك الحالية';
   static const recommended = 'موصى به';
@@ -114,29 +114,22 @@ abstract final class AppStrings {
   static const subscribeSoon = 'الاشتراكات تربط في المرحلة ٤';
 
   static const freeFeatures = [
-    '15 نقطة في اليوم',
+    '15 نقطة في الشهر',
+    'علامة «لقطة» صغيرة على الإعلان',
     'كتابة الإعلان لكل المنصات',
-    'سجل المنشورات',
   ];
   static const proFeatures = [
-    '300 نقطة في الشهر',
-    'كتابة تحت الفيديو للمقاطع حتى دقيقتين',
-    'إزالة الخلفية وقوالب جاهزة',
+    '120 نقطة في الشهر',
+    'بدون علامة لقطة',
+    'ذكاء أقوى وهاشتاقات جاهزة',
+    'اسم المحل ورقم التواصل تلقائي',
   ];
   static const premiumFeatures = [
-    '1000 نقطة في الشهر',
-    'مقاطع حتى 5 دقايق',
-    'كلام بالعربي والأجنبي',
-    'الشعار ورقم التواصل تلقائي',
-    'أفضل وقت للنشر وقص السكتات',
-    'أولوية في السرعة',
-    'نشر وجدولة تلقائية',
-    'استوديو صور المنتج (خلفيات احترافية)',
-    'ريلز من الصور',
-    'خطة محتوى شهرية مع المناسبات السعودية',
+    '350 نقطة في الشهر',
     'بدون علامة لقطة',
-    '«أسلوب محلك» (يتعلم طريقة كلامك)',
-    'هاشتاقات الترند',
+    'ذكاء أقوى وهاشتاقات جاهزة',
+    'اسم المحل ورقم التواصل تلقائي',
+    'كلام بالعربي والأجنبي',
   ];
   static const businessFeatures = [
     '3500 نقطة في الشهر',
@@ -151,15 +144,17 @@ abstract final class AppStrings {
   ];
 
   static const topUpTitle = 'شحن رصيد';
-  static const topUpOffer = '100 نقطة = 9 ريال';
+  static const topUpOffer = '50 نقطة = 9 ريال';
   static const topUpHint = 'تزيد على رصيدك الحالي، وما تتأثر ببداية الشهر';
   static const topUpNow = 'اشحن الحين';
   static const costsTitle = 'كل عملية كم نقطة';
-  static const costPhotoAd = 'كتابة إعلان من صورة: 5 نقاط';
+  static const costPhotoAd = 'كتابة إعلان من صورة: 3 نقاط';
   static const costQuickEdit = 'التعديل السريع: نقطتين';
-  static const costCaptions = 'كتابة تحت الفيديو: 15 نقطة لكل دقيقة';
-  static const costVoice = 'الصوت السعودي: 10 نقاط لكل دقيقة';
-  static const costBackground = 'إزالة الخلفية: 5 نقاط';
+  static const costCaptions = 'كتابة تحت الفيديو: 5 نقاط لكل دقيقة';
+  static const costVoice = 'كلام بالعربي أو الأجنبي: 5 نقاط لكل دقيقة';
+  static const costBackground = 'إزالة الخلفية: 3 نقاط';
+  static const costVideoManual = 'تعديل الفيديو بنفسك: 5 نقاط';
+  static const costVideoAi = 'تعديل الفيديو بالذكاء: 10 نقاط';
 
   static const marketTitle = 'السوق';
   static const marketSoonTitle = 'السوق يجي قريب';
@@ -327,6 +322,6 @@ abstract final class AppStrings {
       'ما قدرنا نتحقق من الدفع الحين، بنعيد المحاولة تلقائياً';
   static const purchaseServerSoon = 'الدفع وصل، وبنفعّله أول ما يجهز الخادم';
   static const subscribeDone = 'تم الاشتراك! استمتع بباقتك';
-  static const topUpDone = 'انضافت ١٠٠ نقطة لرصيدك';
+  static const topUpDone = 'انضافت ٥٠ نقطة لرصيدك';
   static const loginToBuy = 'سجّل دخولك أول عشان نربط الاشتراك بحسابك';
 }

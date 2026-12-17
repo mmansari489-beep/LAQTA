@@ -74,6 +74,17 @@ void main() {
     expect(find.text('تعديل بنفسك'), findsOneWidget);
     expect(find.text('١٠ نقاط'), findsOneWidget);
     expect(find.text('٥ نقاط'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const ValueKey('ai-edit')));
+    await tester.tap(find.byKey(const ValueKey('ai-edit')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(
+      find.byKey(const ValueKey('ai-edit')),
+      findsNothing,
+      reason: find.byType(Text).evaluate().map((e) => (e.widget as Text).data).join(' | '),
+    );
+    expect(find.text('فرصة اليوم…'), findsOneWidget);
+    expect(find.text('لقطة · LAQTA'), findsOneWidget);
     expect(CreditCosts.videoAi, 10);
     expect(CreditCosts.videoManual, 5);
   });

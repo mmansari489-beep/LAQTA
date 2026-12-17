@@ -146,7 +146,7 @@ void main() {
       await tapText(tester, AppStrings.generateAd);
       expect(reqs.single.headers.containsKey('Authorization'), isFalse);
       expect(services.credits.serverManaged, isFalse);
-      expect(services.credits.balance, 10);
+      expect(services.credits.balance, 12);
     });
 
     testWidgets('Firebase guest is anonymous, then LINKED on phone login', (
@@ -330,7 +330,7 @@ void main() {
       // The user closes the Play sheet.
       store.controller.add(const [
         StorePurchase(
-          productId: 'laqta_business_yearly',
+          productId: 'laqta_premium_yearly',
           token: '',
           status: StorePurchaseStatus.canceled,
         ),
@@ -341,7 +341,7 @@ void main() {
       await tester.tap(find.text(AppStrings.topUpNow));
       await tester.pump(const Duration(milliseconds: 100));
       expect(store.bought.map((b) => (b.$1, b.$2)), [
-        ('laqta_business_yearly', false),
+        ('laqta_premium_yearly', false),
         ('laqta_topup_100', true),
       ]);
     });

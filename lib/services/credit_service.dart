@@ -7,7 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Credit (نقاط) balance, counted ON THE DEVICE against the active [PlanTier].
 ///
 /// Until billing ships, the active plan is always [PlanTier.free]
-/// (15 credits / day). [setPlan] exists so a future Play Billing hook can
+/// (15 credits / month). [setPlan] exists so a future Play Billing hook can
 /// switch the allotment. Paid plans reset at the start of each calendar month;
 /// the free plan resets at the start of each local day.
 ///

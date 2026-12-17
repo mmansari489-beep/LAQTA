@@ -58,7 +58,7 @@ test('active subscription grants the plan and acknowledges', async () => {
   const { billing, ledger } = setup(play);
   const me = await billing.verify('u1', { productId: 'laqta_premium_yearly', purchaseToken: 's1' });
   assert.equal(me.plan, 'premium');
-  assert.equal(me.balance, 1000);
+  assert.equal(me.balance, 350);
   assert.equal(me.planExpiresAt, '2027-01-07T08:00:00Z');
   assert.equal(ledger.planOf('u1'), 'premium');
   assert.ok(play.calls.some((c) => c.method === 'POST' && c.url.includes('laqta_premium_yearly/tokens/s1:acknowledge')));
@@ -80,13 +80,13 @@ test('purchase from another account is refused', async () => {
   await assert.rejects(billing.verify('someone-else', { productId: 'laqta_pro_monthly', purchaseToken: 's1' }), { status: 409 });
 });
 
-test('top-up adds 100 credits exactly once', async () => {
+test('top-up adds 50 credits exactly once', async () => {
   const play = fakePlay({ products: { p1: { purchaseState: 0, acknowledgementState: 0, obfuscatedExternalAccountId: accountHash('u1') } } });
   const { billing } = setup(play);
   const first = await billing.verify('u1', { productId: 'laqta_topup_100', purchaseToken: 'p1' });
-  assert.equal(first.balance, 115);
+  assert.equal(first.balance, 65);
   const again = await billing.verify('u1', { productId: 'laqta_topup_100', purchaseToken: 'p1' });
-  assert.equal(again.balance, 115);
+  assert.equal(again.balance, 65);
   assert.equal(again.alreadyGranted, true);
 });
 

@@ -8,6 +8,7 @@ import 'package:laqta/services/app_services.dart';
 import 'package:laqta/shared/widgets/chunky_button.dart';
 import 'package:laqta/shared/widgets/laqta_header.dart';
 import 'package:laqta/shared/widgets/outline_box.dart';
+import 'package:laqta/shared/widgets/laqta_watermark.dart';
 import 'package:laqta/shared/widgets/section_title.dart';
 import 'package:laqta/shared/widgets/tag_chip.dart';
 import 'package:material_ui/material_ui.dart';
@@ -45,6 +46,7 @@ class _VideoEditorPageState extends State<VideoEditorPage> {
   bool _muted = false;
   String _position = 'bottom';
   Color _color = AppColors.gold;
+  String? _hook;
   final _overlay = TextEditingController();
 
   @override
@@ -86,10 +88,26 @@ class _VideoEditorPageState extends State<VideoEditorPage> {
         mode == 'ai' ? 'videoAi' : 'videoManual',
         cost,
       );
-      await services.history.add(platform: 'tiktok', tone: services.settings.defaultTone, ad: ad, kind: 'video');
+      final hook = _hook;
+      final saved = (hook == null || hook.isEmpty || ad.description.startsWith(hook))
+          ? ad
+          : GeneratedAd(
+              title: ad.title,
+              description: '$hook\n${ad.description}',
+              hashtags: ad.hashtags,
+              suggestedPrice: ad.suggestedPrice,
+              bestTime: ad.bestTime,
+              source: ad.source,
+            );
+      await services.history.add(
+        platform: 'tiktok',
+        tone: services.settings.defaultTone,
+        ad: saved,
+        kind: 'video',
+      );
       if (!mounted) return;
       setState(() {
-        _ad = ad;
+        _ad = saved;
         _saved = true;
         if (_overlay.text.trim().isEmpty) _overlay.text = ad.description;
       });
@@ -128,24 +146,32 @@ class _VideoEditorPageState extends State<VideoEditorPage> {
         kicker: _mode == _Mode.choose ? copy.videoChooseKicker : null,
         bottom: _mode == _Mode.choose
             ? null
-            : Container(
+            : Material(
                 color: Theme.of(context).scaffoldBackgroundColor,
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
                 child: SafeArea(
                   top: false,
-                  child: ChunkyButton(
-                    label: _saved
-                        ? copy.videoSaved
-                        : (_mode == _Mode.ai ? copy.videoGenerate : copy.videoSave),
-                    busy: _busy,
-                    onPressed: _saved
-                        ? null
-                        : () => _run(
-                            _mode == _Mode.ai ? 'ai' : 'manual',
-                            _mode == _Mode.ai
-                                ? CreditCosts.videoAi
-                                : CreditCosts.videoManual,
-                          ),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+                    child: SizedBox(
+                      width: double.infinity,
+                      height: 56,
+                      child: ChunkyButton(
+                        label: _saved
+                            ? copy.videoSaved
+                            : (_mode == _Mode.ai
+                                  ? copy.videoGenerate
+                                  : copy.videoSave),
+                        busy: _busy,
+                        onPressed: _saved
+                            ? null
+                            : () => _run(
+                                _mode == _Mode.ai ? 'ai' : 'manual',
+                                _mode == _Mode.ai
+                                    ? CreditCosts.videoAi
+                                    : CreditCosts.videoManual,
+                              ),
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -167,6 +193,7 @@ class _VideoEditorPageState extends State<VideoEditorPage> {
                   child: Text(copy.videoNoFile),
                 ),
               _Choice(
+                key: const ValueKey('ai-edit'),
                 icon: Icons.auto_awesome,
                 title: copy.videoAiTitle,
                 subtitle: copy.videoAiSub,
@@ -182,12 +209,45 @@ class _VideoEditorPageState extends State<VideoEditorPage> {
                 onTap: () => setState(() => _mode = _Mode.manual),
               ),
             ] else ...[
+              Text(
+                copy.hookLabel,
+                style: const TextStyle(fontWeight: FontWeight.w900),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final hook in copy.hooks)
+                    ChoiceTag(
+                      label: hook,
+                      selected: _hook == hook,
+                      onTap: () => setState(() {
+                        _hook = hook;
+                        if (_overlay.text.trim().isEmpty) {
+                          _overlay.text = hook;
+                        }
+                      }),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 12),
               _Preview(
                 caption: _ad?.description ?? _overlay.text,
                 color: _color,
                 position: _position,
                 hasFile: widget.args.path != null,
+                hook: _hook,
+                showWatermark:
+                    AppScope.of(context).credits.plan == PlanTier.free,
               ),
+              if (AppScope.of(context).credits.plan == PlanTier.free) ...[
+                const SizedBox(height: 6),
+                Text(
+                  copy.watermarkNote,
+                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
+                ),
+              ],
               const SizedBox(height: 16),
               SectionTitle(copy.adLanguage),
               Wrap(
@@ -352,6 +412,7 @@ class _VideoEditorPageState extends State<VideoEditorPage> {
 
 class _Choice extends StatelessWidget {
   const _Choice({
+    super.key,
     required this.icon,
     required this.title,
     required this.subtitle,
@@ -409,12 +470,16 @@ class _Preview extends StatelessWidget {
     required this.color,
     required this.position,
     required this.hasFile,
+    required this.hook,
+    required this.showWatermark,
   });
 
   final String caption;
   final Color color;
   final String position;
   final bool hasFile;
+  final String? hook;
+  final bool showWatermark;
 
   @override
   Widget build(BuildContext context) {
@@ -440,6 +505,29 @@ class _Preview extends StatelessWidget {
                 size: 56,
               ),
             ),
+            if (hook != null && hook!.isNotEmpty)
+              Align(
+                alignment: Alignment.topCenter,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+                  child: Text(
+                    hook!,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: AppColors.gold,
+                      fontWeight: FontWeight.w900,
+                      fontSize: 18,
+                      height: 1.3,
+                    ),
+                  ),
+                ),
+              ),
+            if (showWatermark)
+              const PositionedDirectional(
+                top: 12,
+                end: 12,
+                child: LaqtaWatermark(),
+              ),
             if (caption.trim().isNotEmpty)
               Align(
                 alignment: align,

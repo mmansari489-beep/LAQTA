@@ -30,13 +30,15 @@ void main() {
       expect(c.balance, 15);
       expect(c.canAfford(CreditCosts.photoAd), isTrue);
       await c.consume(CreditCosts.photoAd);
-      expect(c.balance, 10);
+      expect(c.balance, 12);
+      await c.consume(CreditCosts.photoAd);
+      await c.consume(CreditCosts.photoAd);
       await c.consume(CreditCosts.photoAd);
       await c.consume(CreditCosts.photoAd);
       expect(c.balance, 0);
       expect(c.canAfford(CreditCosts.photoAd), isFalse);
-      now = DateTime(2026, 12, 7, 0, 5);
-      expect(c.balance, 15, reason: 'free plan resets the next local day');
+      now = DateTime(2027, 1, 1);
+      expect(c.balance, 15, reason: 'free plan resets next calendar month');
     });
 
     test(
@@ -60,24 +62,24 @@ void main() {
       final prefs = await SharedPreferences.getInstance();
       final now = DateTime(2026, 12, 6);
       await CreditService(prefs, clock: () => now).consume(CreditCosts.photoAd);
-      expect(CreditService(prefs, clock: () => now).balance, 10);
+      expect(CreditService(prefs, clock: () => now).balance, 12);
     });
 
-    test('pro has 300 credits and resets monthly, not daily', () async {
+    test('pro has 120 credits and resets monthly', () async {
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
       var now = DateTime(2026, 12, 6);
       final c = CreditService(prefs, clock: () => now, plan: PlanTier.pro);
-      expect(c.balance, 300);
+      expect(c.balance, 120);
       await c.consume(50);
-      expect(c.balance, 250);
+      expect(c.balance, 70);
       now = DateTime(2026, 12, 20);
-      expect(c.balance, 250, reason: 'same calendar month');
+      expect(c.balance, 70, reason: 'same calendar month');
       now = DateTime(2027, 1, 1);
-      expect(c.balance, 300, reason: 'new month grants a fresh allotment');
+      expect(c.balance, 120, reason: 'new month grants a fresh allotment');
     });
 
-    test('premium has 1000 credits per month', () async {
+    test('premium has 350 credits per month', () async {
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
       final c = CreditService(
@@ -85,7 +87,7 @@ void main() {
         clock: () => DateTime(2026, 12, 6),
         plan: PlanTier.premium,
       );
-      expect(c.balance, 1000);
+      expect(c.balance, 350);
       expect(c.canAfford(CreditCosts.photoAd), isTrue);
     });
 
@@ -97,7 +99,7 @@ void main() {
       await c.consume(CreditCosts.photoAd);
       await c.setPlan(PlanTier.pro);
       expect(CreditService(prefs, clock: () => now).plan, PlanTier.pro);
-      expect(CreditService(prefs, clock: () => now).balance, 300);
+      expect(CreditService(prefs, clock: () => now).balance, 120);
     });
 
     test('addCredits top-up stacks on the current period', () async {
@@ -105,42 +107,37 @@ void main() {
       final prefs = await SharedPreferences.getInstance();
       final c = CreditService(prefs, clock: () => DateTime(2026, 12, 6));
       await c.addCredits(CreditTopUp.credits);
-      expect(c.balance, 15 + 100);
+      expect(c.balance, 15 + 50);
     });
 
     test('published costs and photo-ad equivalence match Ahmed\'s table', () {
-      expect(CreditCosts.photoAd, 5);
+      expect(CreditCosts.photoAd, 3);
       expect(CreditCosts.quickEdit, 2);
-      expect(CreditCosts.backgroundRemoval, 5);
-      expect(CreditCosts.videoCaptionsPerMinute, 15);
-      expect(CreditCosts.saudiVoicePerMinute, 10);
+      expect(CreditCosts.backgroundRemoval, 3);
+      expect(CreditCosts.videoCaptionsPerMinute, 5);
+      expect(CreditCosts.saudiVoicePerMinute, 5);
+      expect(CreditCosts.videoManual, 5);
+      expect(CreditCosts.videoAi, 10);
       expect(PlanTier.free.creditsPerPeriod, 15);
-      expect(PlanTier.free.photoAdsPerPeriod, 3);
-      expect(PlanTier.pro.creditsPerPeriod, 300);
-      expect(PlanTier.pro.photoAdsPerPeriod, 60);
-      expect(PlanTier.premium.creditsPerPeriod, 1000);
-      expect(PlanTier.premium.photoAdsPerPeriod, 200);
-      expect(PlanTier.business.creditsPerPeriod, 3500);
-      expect(PlanTier.business.monthlyPriceSar, 99);
-      expect(PlanTier.business.photoAdsPerPeriod, 700);
+      expect(PlanTier.free.reset, CreditReset.monthly);
+      expect(PlanTier.free.photoAdsPerPeriod, 5);
+      expect(PlanTier.pro.creditsPerPeriod, 120);
+      expect(PlanTier.pro.photoAdsPerPeriod, 40);
+      expect(PlanTier.premium.creditsPerPeriod, 350);
+      expect(PlanTier.premium.photoAdsPerPeriod, 116);
       expect(PlanTier.pro.yearlyPriceSar, 190);
       expect(PlanTier.premium.yearlyPriceSar, 390);
-      expect(PlanTier.business.yearlyPriceSar, 990);
       expect(PlanTier.free.yearlyPriceSar, 0);
-      expect(CreditTopUp.credits, 100);
+      expect(CreditTopUp.credits, 50);
       expect(CreditTopUp.priceSar, 9);
-      expect(CreditTopUp.photoAds, 20);
-      expect(planEquivalence(PlanTier.free), 'تقريباً 3 إعلانات صورة في اليوم');
-      expect(planEquivalence(PlanTier.pro), 'تقريباً 60 إعلان صورة بالشهر');
+      expect(CreditTopUp.photoAds, 16);
+      expect(planEquivalence(PlanTier.free), 'تقريباً 5 إعلانات صورة بالشهر');
+      expect(planEquivalence(PlanTier.pro), 'تقريباً 40 إعلان صورة بالشهر');
       expect(
         planEquivalence(PlanTier.premium),
-        'تقريباً 200 إعلان صورة بالشهر',
+        'تقريباً 116 إعلان صورة بالشهر',
       );
-      expect(
-        planEquivalence(PlanTier.business),
-        'تقريباً 700 إعلان صورة بالشهر',
-      );
-      expect(topUpEquivalence(), 'تقريباً 20 إعلان صورة');
+      expect(topUpEquivalence(), 'تقريباً 16 إعلان صورة');
     });
   });
 

@@ -50,7 +50,7 @@ test('AUTH_REQUIRED: no / bad token → 401', () =>
     assert.equal((await me(base)).status, 401);
   }));
 
-test('signed in: /v1/me, generate costs 5, edit costs 2, 402 when empty', () =>
+test('signed in: /v1/me, generate costs 3, edit costs 2, 402 when empty', () =>
   withServer({ authRequired: true }, async (base) => {
     const t = 'user:u1';
     let m = await (await me(base, t)).json();
@@ -61,13 +61,15 @@ test('signed in: /v1/me, generate costs 5, edit costs 2, 402 when empty', () =>
     const r = await gen(base, { plan: 'business' }, t);
     const ad = await r.json();
     assert.equal(ad.plan, 'free', 'stored plan beats the client field');
-    assert.equal(ad.credits.balance, 10);
+    assert.equal(ad.credits.balance, 12);
     const e = await gen(base, { instruction: 'shorter', previous: { title: 't', description: 'd' } }, t);
-    assert.equal((await e.json()).credits.balance, 8);
+    assert.equal((await e.json()).credits.balance, 10);
+    await gen(base, {}, t);
+    await gen(base, {}, t);
     await gen(base, {}, t);
     assert.equal((await gen(base, {}, t)).status, 402);
     m = await (await me(base, t)).json();
-    assert.equal(m.balance, 3);
+    assert.equal(m.balance, 1);
   }));
 
 test('failed AI call refunds the charge', async () => {
@@ -135,6 +137,6 @@ test('billing verify: needs a user, grants, returns /v1/me', async () => {
     assert.equal(r.status, 200);
     const j = await r.json();
     assert.equal(j.plan, 'pro');
-    assert.equal(j.balance, 300);
+    assert.equal(j.balance, 120);
   });
 });

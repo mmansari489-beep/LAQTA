@@ -14,6 +14,7 @@ import 'package:laqta/shared/haptics.dart';
 import 'package:laqta/shared/widgets/laqta_header.dart';
 import 'package:laqta/shared/widgets/laqta_text_field.dart';
 import 'package:laqta/shared/widgets/scan_line.dart';
+import 'package:laqta/shared/widgets/laqta_watermark.dart';
 import 'package:laqta/shared/widgets/outline_box.dart';
 import 'package:laqta/shared/widgets/section_title.dart';
 import 'package:laqta/shared/widgets/tag_chip.dart';
@@ -263,6 +264,12 @@ class _ReadyPostPageState extends State<ReadyPostPage> {
                         ),
                       ),
                     ),
+                    if (services.credits.plan == PlanTier.free)
+                      const PositionedDirectional(
+                        top: 12,
+                        start: 12,
+                        child: LaqtaWatermark(),
+                      ),
                     if (busy)
                       Positioned.fill(
                         child: ClipRRect(

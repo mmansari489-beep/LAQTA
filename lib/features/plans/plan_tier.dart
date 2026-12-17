@@ -12,8 +12,8 @@ enum PlanTier {
   /// Credits granted at the start of each billing period.
   int get creditsPerPeriod => switch (this) {
     PlanTier.free => 15,
-    PlanTier.pro => 300,
-    PlanTier.premium => 1000,
+    PlanTier.pro => 120,
+    PlanTier.premium => 350,
     PlanTier.business => 3500,
   };
 
@@ -30,9 +30,8 @@ enum PlanTier {
   /// How many photo ads this period's credits roughly cover.
   int get photoAdsPerPeriod => creditsPerPeriod ~/ CreditCosts.photoAd;
 
-  /// Free credits refresh every local day. Paid plans refresh every calendar month.
-  CreditReset get reset =>
-      this == PlanTier.free ? CreditReset.daily : CreditReset.monthly;
+  /// Every launch plan refills once a calendar month, including the free tier.
+  CreditReset get reset => CreditReset.monthly;
 
   static PlanTier fromId(String? id) {
     for (final t in PlanTier.values) {
@@ -46,18 +45,18 @@ enum CreditReset { daily, monthly }
 
 /// How many points each action costs.
 abstract final class CreditCosts {
-  static const photoAd = 5;
+  static const photoAd = 3;
   static const quickEdit = 2;
-  static const backgroundRemoval = 5;
-  static const videoCaptionsPerMinute = 15;
-  static const saudiVoicePerMinute = 10;
+  static const backgroundRemoval = 3;
+  static const videoCaptionsPerMinute = 5;
+  static const saudiVoicePerMinute = 5;
   static const videoAi = 10;
   static const videoManual = 5;
 }
 
 /// One-off credit pack. Purchase is not wired yet (the button shows "soon").
 abstract final class CreditTopUp {
-  static const credits = 100;
+  static const credits = 50;
   static const priceSar = 9;
 
   static int get photoAds => credits ~/ CreditCosts.photoAd;

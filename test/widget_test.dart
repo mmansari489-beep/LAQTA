@@ -64,7 +64,7 @@ void main() {
       expect(find.text(aiLevelLabel(PlanTier.free)), findsOneWidget);
       expect(find.text('180 ${AppStrings.sar}'), findsOneWidget);
 
-      expect(services.credits.balance, 10);
+      expect(services.credits.balance, 12);
       expect(services.history.items, hasLength(1));
     },
   );
@@ -91,7 +91,7 @@ void main() {
       expect(body['instruction'], 'shorter');
       expect(body['plan'], 'free');
       expect((body['previous'] as Map)['title'], 'يد سوني أصلية');
-      expect(services.credits.balance, 8, reason: 'photo ad 5 + quick edit 2');
+      expect(services.credits.balance, 10, reason: 'photo ad 3 + quick edit 2');
     },
   );
 
@@ -125,7 +125,7 @@ void main() {
       final now = DateTime.now();
       final (services, reqs) = await testServices(
         initialPrefs: {
-          'credit_period': '${now.year}-${now.month}-${now.day}',
+          'credit_period': '${now.year}-${now.month}',
           'credit_balance': 0,
         },
       );
@@ -206,7 +206,7 @@ void main() {
     expect(find.text(AppStrings.adReady), findsOneWidget);
   });
 
-  testWidgets('plans page shows four tiers, top-up, and a yearly toggle', (
+  testWidgets('plans page shows three tiers, top-up, and a yearly toggle', (
     tester,
   ) async {
     final (services, _) = await testServices();
@@ -219,49 +219,41 @@ void main() {
     expect(find.text(AppStrings.free), findsWidgets);
     expect(find.text(AppStrings.pro), findsOneWidget);
     expect(find.text(AppStrings.premium), findsOneWidget);
-    expect(find.text(AppStrings.business), findsOneWidget);
+    expect(find.text(AppStrings.business), findsNothing);
     expect(find.text(AppStrings.currentPlan), findsOneWidget);
     expect(find.text(AppStrings.recommended), findsOneWidget);
-    expect(find.text(AppStrings.forBusinesses), findsOneWidget);
     expect(find.text('0'), findsOneWidget);
     expect(find.text('19'), findsOneWidget);
     expect(find.text('39'), findsOneWidget);
-    expect(find.text('99'), findsOneWidget);
     expect(find.text('9'), findsOneWidget);
     expect(find.text(AppStrings.billingMonthly), findsOneWidget);
     expect(find.text(AppStrings.billingYearly), findsOneWidget);
     expect(find.text(AppStrings.twoMonthsFree), findsOneWidget);
     for (final f in AppStrings.freeFeatures) {
-      expect(find.text(f), findsOneWidget);
+      expect(find.text(f), findsWidgets);
     }
     for (final f in AppStrings.proFeatures) {
-      expect(find.text(f), findsOneWidget);
+      expect(find.text(f), findsWidgets);
     }
     for (final f in AppStrings.premiumFeatures) {
-      expect(find.text(f), findsOneWidget);
-    }
-    for (final f in AppStrings.businessFeatures) {
-      expect(find.text(f), findsOneWidget);
+      expect(find.text(f), findsWidgets);
     }
     expect(find.text(planEquivalence(PlanTier.free)), findsOneWidget);
     expect(find.text(planEquivalence(PlanTier.pro)), findsOneWidget);
     expect(find.text(planEquivalence(PlanTier.premium)), findsOneWidget);
-    expect(find.text(planEquivalence(PlanTier.business)), findsOneWidget);
     expect(find.text(topUpEquivalence()), findsOneWidget);
     expect(find.text(AppStrings.topUpTitle), findsWidgets);
     expect(find.text(AppStrings.topUpOffer), findsOneWidget);
     expect(find.text(AppStrings.costPhotoAd), findsOneWidget);
-    expect(find.text(AppStrings.subscribeNow), findsNWidgets(3));
+    expect(find.text(AppStrings.subscribeNow), findsNWidgets(2));
 
     await tester.tap(find.text(AppStrings.billingYearly));
     await tester.pump();
     expect(find.text('190'), findsOneWidget);
     expect(find.text('390'), findsOneWidget);
-    expect(find.text('990'), findsOneWidget);
-    expect(find.text(AppStrings.perYear), findsNWidgets(3));
+    expect(find.text(AppStrings.perYear), findsNWidgets(2));
     expect(find.text('19'), findsNothing);
     expect(find.text('39'), findsNothing);
-    expect(find.text('99'), findsNothing);
     // Top-up and free stay one-off / zero.
     expect(find.text('0'), findsOneWidget);
     expect(find.text('9'), findsOneWidget);

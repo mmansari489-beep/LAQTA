@@ -17,7 +17,7 @@ export const PRODUCTS = Object.freeze({
   laqta_premium_yearly: { type: 'subs', plan: 'premium' },
   laqta_business_monthly: { type: 'subs', plan: 'business' },
   laqta_business_yearly: { type: 'subs', plan: 'business' },
-  laqta_topup_100: { type: 'inapp', credits: 100 },
+  laqta_topup_100: { type: 'inapp', credits: 50 },
 });
 
 const API = 'https://androidpublisher.googleapis.com/androidpublisher/v3/applications';

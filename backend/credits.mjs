@@ -10,19 +10,19 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from '
 import { dirname } from 'node:path';
 
 export const PLANS = Object.freeze({
-  free: { credits: 15, reset: 'daily' },
-  pro: { credits: 300, reset: 'monthly' },
-  premium: { credits: 1000, reset: 'monthly' },
+  free: { credits: 15, reset: 'monthly' },
+  pro: { credits: 120, reset: 'monthly' },
+  premium: { credits: 350, reset: 'monthly' },
   business: { credits: 3500, reset: 'monthly' },
 });
 
 /** Same table as the app's CreditCosts. Per-minute items are rounded up. */
 export const COSTS = Object.freeze({
-  photoAd: 5,
+  photoAd: 3,
   quickEdit: 2,
-  background: 5,
-  captionsPerMin: 15,
-  voicePerMin: 10,
+  background: 3,
+  captionsPerMin: 5,
+  voicePerMin: 5,
   videoAi: 10,
   videoManual: 5,
 });
