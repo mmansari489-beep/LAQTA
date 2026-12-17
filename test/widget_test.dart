@@ -183,9 +183,23 @@ void main() {
     );
     await boot(tester, services);
     expect(find.text('قطع كامري 2017'), findsOneWidget);
-    await tester.ensureVisible(find.text('قطع كامري 2017'));
+    expect(find.text('تشليح'), findsOneWidget);
+    expect(find.text(AppStrings.openSavedAd), findsOneWidget);
+    expect(find.text(AppStrings.instagram), findsOneWidget);
+    expect(find.text(AppStrings.tiktok), findsOneWidget);
+    expect(find.text(AppStrings.snap), findsOneWidget);
+    expect(find.text(AppStrings.whatsapp), findsOneWidget);
+    expect(find.text(AppStrings.haraj), findsWidgets);
+
+    await tester.ensureVisible(find.text(AppStrings.whatsapp));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('قطع كامري 2017'));
+    await tester.tap(find.text(AppStrings.whatsapp));
+    await tester.pump();
+    expect(find.text(AppStrings.copiedPaste), findsOneWidget);
+
+    await tester.ensureVisible(find.text(AppStrings.openSavedAd));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AppStrings.openSavedAd));
     await tester.pumpAndSettle();
     expect(find.text(AppStrings.adReady), findsOneWidget);
   });

@@ -14,6 +14,7 @@ class HistoryEntry {
     required this.tone,
     required this.ad,
     this.thumbBase64,
+    this.imageBase64,
   });
 
   final String id;
@@ -21,10 +22,28 @@ class HistoryEntry {
   final String platform;
   final String tone;
   final GeneratedAd ad;
+
+  /// ~120px PNG. Always written for new photos so old cards stay small.
   final String? thumbBase64;
 
-  Uint8List? get thumbBytes =>
-      thumbBase64 == null ? null : base64Decode(thumbBase64!);
+  /// Optional larger photo (original when it is already small, otherwise a
+  /// card-sized PNG). Absent on history saved before this field existed.
+  final String? imageBase64;
+
+  Uint8List? get thumbBytes => _decode(thumbBase64);
+
+  /// Photo for a tall card: the stored larger image when one exists, else the
+  /// thumbnail. A bad blob falls through instead of dropping the whole entry.
+  Uint8List? get previewBytes => _decode(imageBase64) ?? thumbBytes;
+
+  static Uint8List? _decode(String? raw) {
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      return base64Decode(raw);
+    } on Object {
+      return null;
+    }
+  }
 
   HistoryEntry copyWith({GeneratedAd? ad}) => HistoryEntry(
     id: id,
@@ -33,6 +52,7 @@ class HistoryEntry {
     tone: tone,
     ad: ad ?? this.ad,
     thumbBase64: thumbBase64,
+    imageBase64: imageBase64,
   );
 
   Map<String, dynamic> toJson() => {
@@ -42,6 +62,7 @@ class HistoryEntry {
     'tone': tone,
     'ad': ad.toJson(),
     'thumb': thumbBase64,
+    if (imageBase64 != null) 'image': imageBase64,
   };
 
   factory HistoryEntry.fromJson(Map<String, dynamic> j) => HistoryEntry(
@@ -50,7 +71,8 @@ class HistoryEntry {
     platform: j['platform'] as String,
     tone: j['tone'] as String,
     ad: GeneratedAd.fromJson(Map<String, dynamic>.from(j['ad'] as Map)),
-    thumbBase64: j['thumb'] as String?,
+    thumbBase64: j['thumb'] is String ? j['thumb'] as String : null,
+    imageBase64: j['image'] is String ? j['image'] as String : null,
   );
 }
 
@@ -60,7 +82,9 @@ class HistoryService extends ChangeNotifier {
     this._prefs, {
     this.maxItems = 20,
     Future<String?> Function(Uint8List bytes)? thumbnailer,
-  }) : _thumbnailer = thumbnailer ?? _thumb {
+    Future<String?> Function(Uint8List bytes)? cardEncoder,
+  }) : _thumbnailer = thumbnailer ?? _thumb,
+       _cardEncoder = cardEncoder ?? _card {
     _load();
   }
 
@@ -68,6 +92,11 @@ class HistoryService extends ChangeNotifier {
   final SharedPreferences _prefs;
   final int maxItems;
   final Future<String?> Function(Uint8List bytes) _thumbnailer;
+  final Future<String?> Function(Uint8List bytes) _cardEncoder;
+
+  /// Original photos at or under this size are stored as-is for the tall card.
+  /// Larger shots keep the thumbnail plus a card PNG only when that PNG is small.
+  static const maxStoredOriginal = 64 * 1024;
   List<HistoryEntry> _items = [];
 
   List<HistoryEntry> get items => List.unmodifiable(_items);
@@ -95,6 +124,12 @@ class HistoryService extends ChangeNotifier {
     required GeneratedAd ad,
     Uint8List? imageBytes,
   }) async {
+    String? imageB64;
+    if (imageBytes != null && imageBytes.length <= maxStoredOriginal) {
+      imageB64 = base64Encode(imageBytes);
+    } else if (imageBytes != null) {
+      imageB64 = await _cardEncoder(imageBytes);
+    }
     final entry = HistoryEntry(
       id: DateTime.now().microsecondsSinceEpoch.toString(),
       createdAt: DateTime.now(),
@@ -102,6 +137,7 @@ class HistoryService extends ChangeNotifier {
       tone: tone,
       ad: ad,
       thumbBase64: imageBytes == null ? null : await _thumbnailer(imageBytes),
+      imageBase64: imageB64,
     );
     _items = [entry, ..._items].take(maxItems).toList();
     await _save();
@@ -130,6 +166,26 @@ class HistoryService extends ChangeNotifier {
       frame.image.dispose();
       codec.dispose();
       return data == null ? null : base64Encode(data.buffer.asUint8List());
+    } on Object {
+      return null;
+    }
+  }
+
+  /// Larger PNG for the home card. Skipped when it is not actually bigger than
+  /// the thumbnail or when the PNG would bloat saved history.
+  static Future<String?> _card(Uint8List bytes) async {
+    try {
+      final codec = await ui.instantiateImageCodec(bytes, targetWidth: 640);
+      final frame = await codec.getNextFrame();
+      final data = await frame.image.toByteData(format: ui.ImageByteFormat.png);
+      final width = frame.image.width;
+      final height = frame.image.height;
+      frame.image.dispose();
+      codec.dispose();
+      if (data == null || (width <= 200 && height <= 200)) return null;
+      final encoded = base64Encode(data.buffer.asUint8List());
+      if (encoded.length > 120000) return null;
+      return encoded;
     } on Object {
       return null;
     }

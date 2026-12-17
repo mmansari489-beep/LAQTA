@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -171,6 +172,79 @@ void main() {
       );
       expect(HistoryService(prefs).items.first.ad.title, 'c2');
       expect(first.id, isNotEmpty);
+    });
+
+    test('old history without a card image still loads the thumbnail', () async {
+      final thumb = base64Encode(tinyPng);
+      SharedPreferences.setMockInitialValues({
+        'history_v1': jsonEncode([
+          {
+            'id': 'old-1',
+            'created_at': 1,
+            'platform': 'haraj',
+            'tone': 'saudi',
+            'ad': {
+              'title': 'قديم',
+              'description': 'وصف كامل محفوظ',
+              'hashtags': <String>[],
+            },
+            'thumb': thumb,
+          },
+        ]),
+      });
+      final prefs = await SharedPreferences.getInstance();
+      final entry = HistoryService(prefs).items.single;
+      expect(entry.ad.description, 'وصف كامل محفوظ');
+      expect(entry.imageBase64, isNull);
+      expect(entry.previewBytes, tinyPng);
+    });
+
+    test('uses a stored larger image when one was saved', () async {
+      final thumb = base64Encode(tinyPng);
+      final larger = base64Encode(Uint8List.fromList([0xFF, 0xD8, 0xFF, 9]));
+      SharedPreferences.setMockInitialValues({
+        'history_v1': jsonEncode([
+          {
+            'id': 'new-1',
+            'created_at': 2,
+            'platform': 'snap',
+            'tone': 'saudi',
+            'ad': {
+              'title': 'جديد',
+              'description': 'وصف',
+              'hashtags': <String>[],
+            },
+            'thumb': thumb,
+            'image': larger,
+          },
+        ]),
+      });
+      final prefs = await SharedPreferences.getInstance();
+      final entry = HistoryService(prefs).items.single;
+      expect(entry.previewBytes, Uint8List.fromList([0xFF, 0xD8, 0xFF, 9]));
+      expect(entry.thumbBytes, tinyPng);
+    });
+
+    test('small new photos are kept beside the thumbnail', () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final h = HistoryService(
+        prefs,
+        thumbnailer: (_) async => 'thumb',
+        cardEncoder: (_) async => 'should-not-run',
+      );
+      final added = await h.add(
+        platform: 'haraj',
+        tone: 'saudi',
+        ad: const GeneratedAd(title: 't', description: 'd', hashtags: []),
+        imageBytes: Uint8List.fromList(tinyPng),
+      );
+      expect(added.thumbBase64, 'thumb');
+      expect(added.imageBase64, base64Encode(tinyPng));
+      expect(added.previewBytes, tinyPng);
+      final reloaded = HistoryService(prefs).items.single;
+      expect(reloaded.imageBase64, added.imageBase64);
+      expect(reloaded.ad.title, 't');
     });
 
     test('corrupted storage does not crash', () async {

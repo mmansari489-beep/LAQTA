@@ -2,14 +2,13 @@ import 'package:laqta/core/l10n/app_strings.dart';
 import 'package:laqta/core/l10n/labels.dart';
 import 'package:laqta/core/router/app_routes.dart';
 import 'package:laqta/core/theme/app_colors.dart';
-import 'package:laqta/features/snap_post/ready_post_page.dart';
+import 'package:laqta/features/home/recent_post_card.dart';
 import 'package:laqta/services/app_services.dart';
 import 'package:laqta/services/history_service.dart';
 import 'package:laqta/shared/widgets/chunky_button.dart';
 import 'package:laqta/shared/widgets/laqta_header.dart';
 import 'package:laqta/shared/widgets/outline_box.dart';
 import 'package:laqta/shared/widgets/section_title.dart';
-import 'package:laqta/shared/widgets/tag_chip.dart';
 import 'package:laqta/shared/widgets/viewfinder_frame.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -426,85 +425,12 @@ class _RecentPosts extends StatelessWidget {
           children: [
             for (final e in items)
               Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: _RecentTile(entry: e),
+                padding: const EdgeInsets.only(bottom: 18),
+                child: RecentPostCard(entry: e),
               ),
           ],
         );
       },
-    );
-  }
-}
-
-class _RecentTile extends StatelessWidget {
-  const _RecentTile({required this.entry});
-  final HistoryEntry entry;
-
-  @override
-  Widget build(BuildContext context) {
-    final thumb = entry.thumbBytes;
-    return OutlineBox(
-      color: AppColors.white,
-      radius: 16,
-      padding: const EdgeInsets.all(8),
-      onTap: () => Navigator.of(context).pushNamed(
-        AppRoutes.post,
-        arguments: ReadyPostArgs(
-          ad: entry.ad,
-          platform: entry.platform,
-          tone: entry.tone,
-          imageBytes: thumb,
-          historyId: entry.id,
-        ),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 56,
-            height: 56,
-            decoration: BoxDecoration(
-              color: AppColors.gold,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.gold, width: 2),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: thumb == null
-                ? const Icon(Icons.photo_outlined)
-                : Image.memory(thumb, fit: BoxFit.cover),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  entry.ad.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w900,
-                    fontSize: 15,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Row(
-                  children: [
-                    PriceTagChip(label: platformLabel(entry.platform)),
-                    const SizedBox(width: 8),
-                    Text(
-                      timeAgoAr(entry.createdAt),
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

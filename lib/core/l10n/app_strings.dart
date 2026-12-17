@@ -26,6 +26,8 @@ abstract final class AppStrings {
 
   static const recentPosts = 'آخر منشوراتك';
   static const seeAll = 'عرض الكل';
+  static const openSavedAd = 'افتح الإعلان';
+  static const copiedPaste = 'تم نسخ النص، الصقه في التطبيق';
 
   static const navHome = 'الرئيسية';
   static const navMarket = 'السوق';
