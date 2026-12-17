@@ -51,6 +51,8 @@ abstract final class CreditCosts {
   static const backgroundRemoval = 5;
   static const videoCaptionsPerMinute = 15;
   static const saudiVoicePerMinute = 10;
+  static const videoAi = 10;
+  static const videoManual = 5;
 }
 
 /// One-off credit pack. Purchase is not wired yet (the button shows "soon").

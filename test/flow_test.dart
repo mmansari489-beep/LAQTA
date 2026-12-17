@@ -162,7 +162,7 @@ void main() {
     ) async {
       final (services, _) = await testServices();
       await boot(tester, services);
-      expect(find.text(AppStrings.profileSetupTitle), findsOneWidget);
+      expect(find.text(AppStrings.profileSetupTitle), findsNothing);
       await tester.tap(find.text(AppStrings.navAccount));
       await tester.pumpAndSettle();
       expect(find.text(AppStrings.profileEmptyTitle), findsOneWidget);

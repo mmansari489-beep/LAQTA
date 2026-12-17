@@ -8,7 +8,9 @@ import { createLedger, costFor, periodFor, COSTS } from './credits.mjs';
 const at = (iso) => () => Date.parse(iso);
 
 test('cost table matches the app', () => {
-  assert.deepEqual(COSTS, { photoAd: 5, quickEdit: 2, background: 5, captionsPerMin: 15, voicePerMin: 10 });
+  assert.deepEqual(COSTS, { photoAd: 5, quickEdit: 2, background: 5, captionsPerMin: 15, voicePerMin: 10, videoAi: 10, videoManual: 5 });
+  assert.equal(costFor('videoAi'), 10);
+  assert.equal(costFor('videoManual'), 5);
   assert.equal(costFor('photoAd'), 5);
   assert.equal(costFor('quickEdit'), 2);
   assert.equal(costFor('background'), 5);

@@ -29,10 +29,12 @@ class AdService {
     required String tone,
     required PlanTier plan,
     Map<String, dynamic>? shop,
+    String language = 'ar',
   }) async {
     final json = await _client.postJson('/v1/ads/generate', {
       'platform': platform,
       'tone': tone,
+      'language': language == 'en' ? 'en' : 'ar',
       // The proxy maps the plan to a Gemini model (stronger plan, stronger AI).
       'plan': plan.id,
       if (shop != null && shop.isNotEmpty) 'shop': shop,
@@ -84,5 +86,25 @@ class AdService {
       throw ApiException(AppStrings.errAi);
     }
     return ad;
+  }
+
+  /// Video edit. `mode` is `ai` (10 pts on the server) or `manual` (5 pts).
+  Future<GeneratedAd> videoEdit({
+    required String mode,
+    required String language,
+    required String tone,
+    required String platform,
+    required PlanTier plan,
+    String? hint,
+  }) async {
+    final json = await _client.postJson('/v1/video/edit', {
+      'mode': mode,
+      'language': language == 'en' ? 'en' : 'ar',
+      'tone': tone,
+      'platform': platform,
+      'plan': plan.id,
+      if (hint != null && hint.isNotEmpty) 'hint': hint,
+    });
+    return _parse(json);
   }
 }

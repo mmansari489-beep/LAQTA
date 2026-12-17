@@ -1,4 +1,5 @@
 import 'package:laqta/core/l10n/app_strings.dart';
+import 'package:laqta/core/l10n/copy.dart';
 import 'package:laqta/core/l10n/labels.dart';
 import 'package:laqta/core/router/app_routes.dart';
 import 'package:laqta/core/theme/app_colors.dart';
@@ -83,6 +84,31 @@ class AccountPage extends StatelessWidget {
                   builder: (context, _) => _SessionCard(auth: services.auth),
                 ),
                 const SizedBox(height: 8),
+                OutlineBox(
+                  onTap: () =>
+                      Navigator.of(context).pushNamed(AppRoutes.settings),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.settings_outlined),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          Copy.of(context).openSettings,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w900,
+                            fontSize: 16,
+                          ),
+                        ),
+                      ),
+                      Icon(
+                        Directionality.of(context) == TextDirection.rtl
+                            ? Icons.chevron_left_rounded
+                            : Icons.chevron_right_rounded,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
                 const SectionTitle(AppStrings.myShop),
                 ListenableBuilder(
                   listenable: services.profile,
@@ -141,7 +167,7 @@ class AccountPage extends StatelessWidget {
                 ListenableBuilder(
                   listenable: services.auth,
                   builder: (context, _) =>
-                      _DeleteDataButton(signedIn: services.auth.isSignedIn),
+                      DeleteAccountButton(signedIn: services.auth.isSignedIn),
                 ),
               ],
             ),
@@ -328,8 +354,8 @@ class _SessionCard extends StatelessWidget {
 }
 
 /// «حذف الحساب» (signed in) / «حذف بياناتي» (guest), with a confirmation.
-class _DeleteDataButton extends StatelessWidget {
-  const _DeleteDataButton({required this.signedIn});
+class DeleteAccountButton extends StatelessWidget {
+  const DeleteAccountButton({super.key, required this.signedIn});
   final bool signedIn;
 
   Future<void> _confirm(BuildContext context) async {

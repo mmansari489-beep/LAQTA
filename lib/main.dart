@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:laqta/core/l10n/app_strings.dart';
+import 'package:laqta/core/l10n/copy.dart';
 import 'package:laqta/core/router/app_router.dart';
 import 'package:laqta/core/router/app_routes.dart';
 import 'package:laqta/core/theme/app_colors.dart';
@@ -41,9 +42,22 @@ class LaqtaApp extends StatelessWidget {
         ],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         theme: AppTheme.light,
-        builder: (context, child) => Directionality(
-          textDirection: TextDirection.rtl,
-          child: child ?? const SizedBox.shrink(),
+        darkTheme: AppTheme.dark,
+        builder: (context, child) => SettingsScope(
+          settings: services.settings,
+          child: ListenableBuilder(
+            listenable: services.settings,
+            builder: (context, _) {
+              final en = services.settings.isEnglish;
+              return Theme(
+                data: services.settings.dark ? AppTheme.dark : AppTheme.light,
+                child: Directionality(
+                  textDirection: en ? TextDirection.ltr : TextDirection.rtl,
+                  child: child ?? const SizedBox.shrink(),
+                ),
+              );
+            },
+          ),
         ),
         // First launch → 3 intro screens → login (or guest) → shop profile.
         initialRoute: !services.settings.onboardingDone

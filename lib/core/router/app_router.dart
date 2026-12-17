@@ -6,6 +6,7 @@ import 'package:laqta/features/plans/plans_page.dart';
 import 'package:laqta/features/profile/profile_page.dart';
 import 'package:laqta/features/snap_post/ready_post_page.dart';
 import 'package:laqta/features/snap_post/snap_page.dart';
+import 'package:laqta/features/settings/settings_page.dart';
 import 'package:laqta/features/video_captions/video_editor_page.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -31,7 +32,15 @@ abstract final class AppRouter {
             ? ReadyPostPage(args: args)
             : const AppShell();
       case AppRoutes.editor:
-        page = const VideoEditorPage();
+        final video = settings.arguments;
+        page = VideoEditorPage(
+          args: video is VideoEditorArgs ? video : const VideoEditorArgs(),
+        );
+      case AppRoutes.settings:
+        final section = settings.arguments;
+        page = SettingsPage(
+          section: section is SettingsSection ? section : null,
+        );
       case AppRoutes.plans:
         page = const PlansPage(showBack: true);
       default:

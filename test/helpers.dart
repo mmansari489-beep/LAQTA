@@ -30,6 +30,12 @@ class FakeImageService implements ImageService {
   ImageSource? lastSource;
 
   @override
+  Future<PickedVideo?> pickVideo(ImageSource source) async {
+    lastSource = source;
+    return null;
+  }
+
+  @override
   Future<PickedPhoto?> pick(
     ImageSource source, {
     double side = ImageService.maxSide,

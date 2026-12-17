@@ -15,6 +15,7 @@ class HistoryEntry {
     required this.ad,
     this.thumbBase64,
     this.imageBase64,
+    this.kind = 'photo',
   });
 
   final String id;
@@ -29,6 +30,9 @@ class HistoryEntry {
   /// Optional larger photo (original when it is already small, otherwise a
   /// card-sized PNG). Absent on history saved before this field existed.
   final String? imageBase64;
+
+  /// `photo` or `video`. Old history has no field and stays a photo.
+  final String kind;
 
   Uint8List? get thumbBytes => _decode(thumbBase64);
 
@@ -53,6 +57,7 @@ class HistoryEntry {
     ad: ad ?? this.ad,
     thumbBase64: thumbBase64,
     imageBase64: imageBase64,
+    kind: kind,
   );
 
   Map<String, dynamic> toJson() => {
@@ -63,6 +68,7 @@ class HistoryEntry {
     'ad': ad.toJson(),
     'thumb': thumbBase64,
     if (imageBase64 != null) 'image': imageBase64,
+    if (kind != 'photo') 'kind': kind,
   };
 
   factory HistoryEntry.fromJson(Map<String, dynamic> j) => HistoryEntry(
@@ -73,6 +79,7 @@ class HistoryEntry {
     ad: GeneratedAd.fromJson(Map<String, dynamic>.from(j['ad'] as Map)),
     thumbBase64: j['thumb'] is String ? j['thumb'] as String : null,
     imageBase64: j['image'] is String ? j['image'] as String : null,
+    kind: j['kind'] == 'video' ? 'video' : 'photo',
   );
 }
 
@@ -123,6 +130,7 @@ class HistoryService extends ChangeNotifier {
     required String tone,
     required GeneratedAd ad,
     Uint8List? imageBytes,
+    String kind = 'photo',
   }) async {
     String? imageB64;
     if (imageBytes != null && imageBytes.length <= maxStoredOriginal) {
@@ -138,6 +146,7 @@ class HistoryService extends ChangeNotifier {
       ad: ad,
       thumbBase64: imageBytes == null ? null : await _thumbnailer(imageBytes),
       imageBase64: imageB64,
+      kind: kind,
     );
     _items = [entry, ..._items].take(maxItems).toList();
     await _save();

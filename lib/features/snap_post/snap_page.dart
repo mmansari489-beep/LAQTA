@@ -2,7 +2,9 @@ import 'dart:typed_data';
 
 import 'package:image_picker/image_picker.dart';
 import 'package:laqta/core/l10n/app_strings.dart';
+import 'package:laqta/core/l10n/copy.dart';
 import 'package:laqta/core/l10n/labels.dart';
+import 'package:laqta/features/video_captions/video_editor_page.dart';
 import 'package:laqta/features/plans/out_of_credits_dialog.dart';
 import 'package:laqta/features/plans/plan_tier.dart';
 import 'package:laqta/core/router/app_routes.dart';
@@ -33,8 +35,20 @@ class _SnapPageState extends State<SnapPage> {
   PickedPhoto? _photo;
   String _platform = 'haraj';
   String _tone = 'saudi';
+  String _language = 'ar';
+  bool _seeded = false;
   bool _busy = false;
   String? _error;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_seeded) return;
+    _seeded = true;
+    final settings = AppScope.of(context).settings;
+    _language = settings.adLanguage;
+    _tone = settings.defaultTone;
+  }
 
   Future<void> _pick(ImageSource source) async {
     final services = AppScope.of(context);
@@ -45,6 +59,20 @@ class _SnapPageState extends State<SnapPage> {
         _photo = photo;
         _error = null;
       });
+    } on ApiException catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    }
+  }
+
+  Future<void> _pickVideo() async {
+    final services = AppScope.of(context);
+    try {
+      final video = await services.images.pickVideo(ImageSource.gallery);
+      if (video == null || !mounted) return;
+      await Navigator.of(context).pushNamed(
+        AppRoutes.editor,
+        arguments: VideoEditorArgs(path: video.path, name: video.name),
+      );
     } on ApiException catch (e) {
       if (mounted) setState(() => _error = e.message);
     }
@@ -75,8 +103,10 @@ class _SnapPageState extends State<SnapPage> {
         tone: _tone,
         plan: services.credits.plan,
         shop: services.profile.shopJson,
+        language: _language,
       );
       await services.credits.consume(CreditCosts.photoAd);
+      await services.settings.recordUse('photo', CreditCosts.photoAd);
       Haptics.success();
       final entry = await services.history.add(
         platform: _platform,
@@ -150,7 +180,15 @@ class _SnapPageState extends State<SnapPage> {
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
         children: [
           _PhotoFrame(photo: _photo?.bytes, busy: _busy, onPick: _pick),
-          const SizedBox(height: 22),
+          const SizedBox(height: 10),
+          Center(
+            child: TextButton.icon(
+              onPressed: _busy ? null : _pickVideo,
+              icon: const Icon(Icons.smart_display_outlined),
+              label: Text(Copy.of(context).orVideo),
+            ),
+          ),
+          const SizedBox(height: 12),
           const SectionTitle(AppStrings.whereToPost),
           Wrap(
             spacing: 8,
@@ -164,6 +202,24 @@ class _SnapPageState extends State<SnapPage> {
                   selectedTextColor: AppColors.gold,
                   onTap: () => setState(() => _platform = id),
                 ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          SectionTitle(Copy.of(context).adLanguage),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              ChoiceTag(
+                label: Copy.of(context).arabicSpeech,
+                selected: _language == 'ar',
+                onTap: () => setState(() => _language = 'ar'),
+              ),
+              ChoiceTag(
+                label: Copy.of(context).foreignSpeech,
+                selected: _language == 'en',
+                onTap: () => setState(() => _language = 'en'),
+              ),
             ],
           ),
           const SizedBox(height: 20),

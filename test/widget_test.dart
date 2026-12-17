@@ -45,6 +45,7 @@ void main() {
       await goToSnapAndPick(tester);
 
       await tester.tap(find.text('تيك توك'));
+      await tester.scrollUntilVisible(find.text(AppStrings.toneFunny), 200);
       await tester.tap(find.text(AppStrings.toneFunny));
       await tester.pump();
       await tester.tap(find.text(AppStrings.generateAd));
@@ -153,6 +154,7 @@ void main() {
     await tester.tap(find.text(AppStrings.generateAd));
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(find.text(AppStrings.errServer), 200);
     expect(find.text(AppStrings.errServer), findsOneWidget);
     expect(find.text(AppStrings.retry), findsOneWidget);
     expect(services.credits.balance, 15);

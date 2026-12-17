@@ -3,6 +3,13 @@ import 'package:image_picker/image_picker.dart';
 import 'package:laqta/core/l10n/app_strings.dart';
 import 'package:laqta/services/api_client.dart';
 
+class PickedVideo {
+  const PickedVideo({required this.path, required this.name});
+
+  final String path;
+  final String name;
+}
+
 class PickedPhoto {
   const PickedPhoto({
     required this.bytes,
@@ -48,6 +55,21 @@ class ImageService {
           ? 'image/webp'
           : 'image/jpeg';
       return PickedPhoto(bytes: bytes, path: file.path, mimeType: mime);
+    } on PlatformException {
+      throw ApiException(
+        source == ImageSource.camera
+            ? AppStrings.errCamera
+            : AppStrings.errGallery,
+      );
+    }
+  }
+
+  /// Gallery or camera video. Works on web (blob URL) and Android (file path).
+  Future<PickedVideo?> pickVideo(ImageSource source) async {
+    try {
+      final file = await _picker.pickVideo(source: source);
+      if (file == null) return null;
+      return PickedVideo(path: file.path, name: file.name);
     } on PlatformException {
       throw ApiException(
         source == ImageSource.camera

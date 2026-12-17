@@ -1,7 +1,7 @@
 import http from 'node:http';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createApp, validate, buildPrompt, normalize, aiForPlan, DEFAULT_PLAN_AI } from './server.mjs';
+import { createApp, validate, validateVideo, buildPrompt, normalize, demoAd, aiForPlan, DEFAULT_PLAN_AI } from './server.mjs';
 
 async function withServer(overrides, fn) {
   const server = createApp({ apiKey: '', ...overrides });
@@ -54,6 +54,40 @@ test('rejects bad platform/tone/json and enforces token + rate limit', () =>
     const h = { 'x-laqta-token': 'tok' };
     assert.equal((await post(base, { platform: 'nope' }, h)).status, 400);
     assert.equal((await post(base, { tone: 'nope' }, h)).status, 429);
+  }));
+
+test('english language is honored in demo mode', () =>
+  withServer({}, async (base) => {
+    const r = await post(base, { platform: 'haraj', tone: 'saudi', language: 'en' });
+    assert.equal(r.status, 200);
+    const j = await r.json();
+    assert.match(j.title, /Sony/);
+    assert.equal(j.source, 'demo');
+    const ar = demoAd({ platform: 'haraj', tone: 'saudi', language: 'ar' });
+    assert.match(ar.title, /سوني/);
+  }));
+
+test('video edit charges 10 for AI and 5 for manual, in demo mode', () =>
+  withServer({}, async (base) => {
+    const ai = await fetch(`${base}/v1/video/edit`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode: 'ai', language: 'ar' }),
+    });
+    assert.equal(ai.status, 200);
+    const aiJson = await ai.json();
+    assert.equal(aiJson.source, 'demo');
+    assert.match(aiJson.description, /تعليق/);
+    const en = await fetch(`${base}/v1/video/edit`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode: 'manual', language: 'en' }),
+    });
+    const enJson = await en.json();
+    assert.match(enJson.title, /Clean product/);
+    assert.equal(validateVideo({ mode: 'nope' }).error, 'invalid_mode');
+    assert.equal(validateVideo({ mode: 'ai' }).value.action, 'videoAi');
+    assert.equal(validateVideo({ mode: 'manual' }).value.action, 'videoManual');
   }));
 
 test('validate + prompt + normalize', () => {

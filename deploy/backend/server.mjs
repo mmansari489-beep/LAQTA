@@ -109,7 +109,7 @@ const RESPONSE_SCHEMA = {
   required: ['title', 'description', 'hashtags', 'best_time'],
 };
 
-export function buildPrompt({ platform, tone, hint, previous, instruction, hasImage }) {
+export function buildPrompt({ platform, tone, hint, previous, instruction, hasImage, language }) {
   const lines = [
     'أنت كاتب إعلانات سعودي محترف داخل تطبيق «لقطة» (Laqta) لأصحاب المحلات والبياعين وصنّاع المحتوى.',
     hasImage
@@ -117,6 +117,9 @@ export function buildPrompt({ platform, tone, hint, previous, instruction, hasIm
       : 'ما فيه صورة؛ اعتمد على التفاصيل النصية فقط.',
     `المنصة المطلوبة — ${PLATFORM_GUIDE[platform]}`,
     `النبرة — ${TONE_GUIDE[tone]}`,
+    language === 'en'
+      ? 'اكتب العنوان والوصف والهاشتاقات كلها بالإنجليزية التسويقية الطبيعية. لا تكتب أي جملة عربية.'
+      : 'اكتب بالعربية حسب النبرة المطلوبة.',
   ];
   if (hint) lines.push(`تفاصيل من المستخدم: ${hint}`);
   if (previous) {
@@ -143,7 +146,7 @@ export function buildPrompt({ platform, tone, hint, previous, instruction, hasIm
   return lines.join('\n');
 }
 
-export function demoAd({ platform, tone, plan, previous, instruction }) {
+export function demoAd({ platform, tone, plan, previous, instruction, language }) {
   const base = previous || {
     title: 'يد سوني أصلية — استخدام خفيف',
     description:
@@ -184,7 +187,32 @@ export function demoAd({ platform, tone, plan, previous, instruction }) {
       break;
     default:
   }
+  if (language === 'en' && instruction !== 'shorter' && instruction !== 'stronger' && instruction !== 'funnier') {
+    ad = {
+      ...ad,
+      title: 'Genuine Sony controller — lightly used',
+      description:
+        'For sale: original Sony controller, clean and fully working. Sticks and buttons are solid, lightly used. Price negotiable. Delivery in Riyadh or pickup.',
+      hashtags: ['Haraj', 'Sony', 'PlayStation', 'Riyadh', 'UsedClean'],
+    };
+  }
   return { ...ad, platform, source: 'demo', plan: plan || 'free', model: null };
+}
+
+export function demoVideo({ language, mode, platform }) {
+  const english = language === 'en';
+  return {
+    title: english ? 'Clean product, ready to post' : 'منتج نظيف وجاهز للنشر',
+    description: english
+      ? 'Voiceover: This one is clean and lightly used. On-screen text: For sale today — message me.'
+      : 'تعليق صوتي: هذا نظيف واستخدامه خفيف. الكتابة على الفيديو: للبيع اليوم، راسلني.',
+    hashtags: english ? ['ForSale', 'Laqta'] : ['للبيع', 'لقطة'],
+    suggested_price: 180,
+    best_time: english ? 'Today 6–9 pm' : 'اليوم 6–9 مساءً',
+    platform: platform || 'tiktok',
+    source: 'demo',
+    mode,
+  };
 }
 
 export function normalize(raw, platform) {
@@ -226,7 +254,29 @@ export function validate(body) {
   const imageBase64 = body.imageBase64 ? String(body.imageBase64).replace(/^data:[^,]+,/, '') : '';
   const mimeType = ['image/jpeg', 'image/png', 'image/webp'].includes(body.mimeType) ? body.mimeType : 'image/jpeg';
   const hint = body.hint ? String(body.hint).slice(0, 500) : '';
-  return { value: { platform, tone, plan, instruction, previous, imageBase64, mimeType, hint } };
+  const language = body.language === 'en' ? 'en' : 'ar';
+  return { value: { platform, tone, plan, instruction, previous, imageBase64, mimeType, hint, language } };
+}
+
+export function validateVideo(body) {
+  const mode = body?.mode;
+  if (mode !== 'ai' && mode !== 'manual') return { error: 'invalid_mode' };
+  const language = body.language === 'en' ? 'en' : 'ar';
+  const tone = TONES.includes(body.tone) ? body.tone : 'saudi';
+  const platform = PLATFORMS.includes(body.platform) ? body.platform : 'tiktok';
+  const plan = PLANS.includes(body.plan) ? body.plan : 'free';
+  const hint = body.hint ? String(body.hint).slice(0, 500) : '';
+  return {
+    value: {
+      mode,
+      language,
+      tone,
+      platform,
+      plan,
+      hint,
+      action: mode === 'ai' ? 'videoAi' : 'videoManual',
+    },
+  };
 }
 
 function redactSecrets(text, apiKey = '') {
@@ -328,6 +378,33 @@ export function createApp(overrides = {}) {
         }
         return send(res, 200, acct.attach(ad));
         // [laqta-accounts] end
+      }
+      if (req.method === 'POST' && url.pathname === '/v1/video/edit') {
+        if (cfg.proxyToken && req.headers['x-laqta-token'] !== cfg.proxyToken) {
+          return send(res, 401, { error: 'unauthorized' });
+        }
+        const body = await readJson(req, cfg.maxBodyBytes);
+        const v = validateVideo(body);
+        if (v.error) return send(res, 400, { error: v.error });
+        const acct = await accounts.beforeAi(req, v.value);
+        const input = { ...v.value, plan: acct.plan };
+        let ad;
+        try {
+          ad = cfg.apiKey
+            ? await callGemini(cfg, {
+                ...input,
+                imageBase64: '',
+                mimeType: 'image/jpeg',
+                instruction: null,
+                previous: null,
+                hasImage: false,
+              })
+            : demoVideo(input);
+        } catch (e) {
+          acct.refund();
+          throw e;
+        }
+        return send(res, 200, acct.attach({ ...ad, mode: input.mode }));
       }
       if (await accounts.handle(req, res, url, { send, readJson })) return; // [laqta-accounts] /v1/me, /v1/billing/verify
       send(res, 404, { error: 'not_found' });

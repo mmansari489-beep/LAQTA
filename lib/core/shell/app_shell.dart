@@ -1,11 +1,24 @@
-import 'package:laqta/core/l10n/app_strings.dart';
+import 'package:laqta/core/l10n/copy.dart';
 import 'package:laqta/core/router/app_routes.dart';
 import 'package:laqta/core/theme/app_colors.dart';
 import 'package:laqta/features/home/home_page.dart';
-import 'package:laqta/features/home/market_page.dart';
+import 'package:laqta/features/home/my_ads_page.dart';
 import 'package:laqta/features/home/tools_page.dart';
 import 'package:laqta/features/account/account_page.dart';
 import 'package:material_ui/material_ui.dart';
+
+/// Lets Home open another bottom-nav tab (for example «شوف الكل»).
+class ShellScope extends InheritedWidget {
+  const ShellScope({super.key, required this.openTab, required super.child});
+
+  final ValueChanged<int> openTab;
+
+  static ShellScope of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<ShellScope>()!;
+
+  @override
+  bool updateShouldNotify(ShellScope oldWidget) => openTab != oldWidget.openTab;
+}
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
@@ -19,15 +32,18 @@ class _AppShellState extends State<AppShell> {
 
   static const _pages = <Widget>[
     HomePage(),
-    MarketPage(),
+    MyAdsPage(),
     ToolsPage(),
     AccountPage(),
   ];
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.paper,
+    final copy = Copy.of(context);
+    return ShellScope(
+      openTab: (i) => setState(() => _index = i),
+      child: Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: IndexedStack(index: _index, children: _pages),
       bottomNavigationBar: Container(
         decoration: const BoxDecoration(
@@ -50,13 +66,13 @@ class _AppShellState extends State<AppShell> {
                 children: [
                   _NavItem(
                     Icons.home_outlined,
-                    AppStrings.navHome,
+                    copy.navHome,
                     _index == 0,
                     () => setState(() => _index = 0),
                   ),
                   _NavItem(
-                    Icons.shopping_bag_outlined,
-                    AppStrings.navMarket,
+                    Icons.collections_bookmark_outlined,
+                    copy.navAds,
                     _index == 1,
                     () => setState(() => _index = 1),
                   ),
@@ -68,13 +84,13 @@ class _AppShellState extends State<AppShell> {
                   ),
                   _NavItem(
                     Icons.tune_rounded,
-                    AppStrings.navTools,
+                    copy.navTools,
                     _index == 2,
                     () => setState(() => _index = 2),
                   ),
                   _NavItem(
                     Icons.person_outline_rounded,
-                    AppStrings.navAccount,
+                    copy.navAccount,
                     _index == 3,
                     () => setState(() => _index = 3),
                   ),
@@ -83,6 +99,7 @@ class _AppShellState extends State<AppShell> {
             ),
           ),
         ),
+      ),
       ),
     );
   }

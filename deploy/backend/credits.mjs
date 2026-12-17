@@ -23,6 +23,8 @@ export const COSTS = Object.freeze({
   background: 5,
   captionsPerMin: 15,
   voicePerMin: 10,
+  videoAi: 10,
+  videoManual: 5,
 });
 
 export function costFor(action, minutes = 1) {
@@ -38,6 +40,10 @@ export function costFor(action, minutes = 1) {
       return COSTS.captionsPerMin * mins;
     case 'voice':
       return COSTS.voicePerMin * mins;
+    case 'videoAi':
+      return COSTS.videoAi;
+    case 'videoManual':
+      return COSTS.videoManual;
     default:
       throw new Error(`unknown_action:${action}`);
   }

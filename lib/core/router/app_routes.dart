@@ -11,4 +11,5 @@ abstract final class AppRoutes {
   static const post = '/post';
   static const editor = '/editor';
   static const plans = '/plans';
+  static const settings = '/settings';
 }

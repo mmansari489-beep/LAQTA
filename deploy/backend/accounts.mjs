@@ -82,7 +82,7 @@ export function createAccounts(opts = {}) {
         return { plan: input.plan || 'free', refund() {}, attach: (ad) => ad };
       }
       const plan = ledger.planOf(u.uid); // the stored plan wins over the client's field
-      const action = input.instruction ? 'quickEdit' : 'photoAd';
+      const action = input.action || (input.instruction ? 'quickEdit' : 'photoAd');
       const refund = ledger.charge(u.uid, costFor(action));
       return {
         plan,

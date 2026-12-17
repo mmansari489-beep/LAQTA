@@ -36,7 +36,49 @@ abstract final class AppTheme {
           fontWeight: FontWeight.w700,
         ),
       ),
-      switchTheme: SwitchThemeData(
+      switchTheme: _switch,
+    );
+  }
+
+  static ThemeData get dark {
+    const ink = Color(0xFFF3F5FA);
+    final scheme = ColorScheme.fromSeed(
+      seedColor: AppColors.navy,
+      brightness: Brightness.dark,
+      primary: AppColors.gold,
+      onPrimary: AppColors.navy,
+      secondary: AppColors.gold,
+      onSecondary: AppColors.navy,
+      surface: const Color(0xFF0C234F),
+      onSurface: ink,
+      error: AppColors.danger,
+    );
+    return ThemeData(
+      useMaterial3: true,
+      brightness: Brightness.dark,
+      fontFamily: fontFamily,
+      colorScheme: scheme,
+      scaffoldBackgroundColor: const Color(0xFF071428),
+      dividerColor: AppColors.gold,
+      textTheme: ThemeData.dark().textTheme.apply(
+        fontFamily: fontFamily,
+        bodyColor: ink,
+        displayColor: ink,
+      ),
+      snackBarTheme: const SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: AppColors.gold,
+        contentTextStyle: TextStyle(
+          fontFamily: fontFamily,
+          color: AppColors.navy,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      switchTheme: _switch,
+    );
+  }
+
+  static SwitchThemeData get _switch => SwitchThemeData(
         thumbColor: const WidgetStatePropertyAll(AppColors.navy),
         trackColor: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.selected)
@@ -45,7 +87,5 @@ abstract final class AppTheme {
         ),
         trackOutlineColor: const WidgetStatePropertyAll(AppColors.gold),
         trackOutlineWidth: const WidgetStatePropertyAll(2.5),
-      ),
-    );
-  }
+      );
 }

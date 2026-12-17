@@ -14,7 +14,9 @@ abstract final class AppStrings {
 
   static const quickTools = 'أدوات سريعة';
   static const toolCaptions = 'فيديو\nبكتابة';
-  static const toolVoice = 'صوت\nسعودي';
+  static const toolVoice = 'كلام\nبالعربي';
+  static const toolForeign = 'كلام\nبالأجنبي';
+  static const seeAllAds = 'شوف الكل';
   static const toolBg = 'إزالة\nالخلفية';
   static const toolTemplates = 'قوالب\nجاهزة';
 
@@ -30,7 +32,7 @@ abstract final class AppStrings {
   static const copiedPaste = 'تم نسخ النص، الصقه في التطبيق';
 
   static const navHome = 'الرئيسية';
-  static const navMarket = 'السوق';
+  static const navMarket = 'إعلاناتي';
   static const navTools = 'أدوات';
   static const navAccount = 'حسابي';
 
@@ -124,7 +126,7 @@ abstract final class AppStrings {
   static const premiumFeatures = [
     '1000 نقطة في الشهر',
     'مقاطع حتى 5 دقايق',
-    'صوت سعودي طبيعي',
+    'كلام بالعربي والأجنبي',
     'الشعار ورقم التواصل تلقائي',
     'أفضل وقت للنشر وقص السكتات',
     'أولوية في السرعة',

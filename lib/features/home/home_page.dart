@@ -1,10 +1,15 @@
 import 'package:laqta/core/l10n/app_strings.dart';
+import 'package:laqta/core/l10n/copy.dart';
 import 'package:laqta/core/l10n/labels.dart';
 import 'package:laqta/core/router/app_routes.dart';
+import 'package:laqta/core/shell/app_shell.dart';
 import 'package:laqta/core/theme/app_colors.dart';
 import 'package:laqta/features/home/recent_post_card.dart';
+import 'package:laqta/features/video_captions/video_editor_page.dart';
+import 'package:laqta/services/api_client.dart';
 import 'package:laqta/services/app_services.dart';
 import 'package:laqta/services/history_service.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:laqta/shared/widgets/chunky_button.dart';
 import 'package:laqta/shared/widgets/laqta_header.dart';
 import 'package:laqta/shared/widgets/outline_box.dart';
@@ -33,9 +38,9 @@ class HomePage extends StatelessWidget {
                 const SizedBox(height: 10),
                 _HomeTopBar(services: services),
                 const SizedBox(height: 14),
-                const Text(
-                  AppStrings.greet,
-                  style: TextStyle(
+                Text(
+                  Copy.of(context).greet,
+                  style: const TextStyle(
                     fontWeight: FontWeight.w900,
                     fontSize: 30,
                     height: 1.2,
@@ -48,8 +53,8 @@ class HomePage extends StatelessWidget {
                     final p = services.profile.profile;
                     return Text(
                       p.hasName
-                          ? '${p.name}، ${AppStrings.greetSubtitle}'
-                          : AppStrings.greetSubtitle,
+                          ? '${p.name}، ${Copy.of(context).greetSubtitle}'
+                          : Copy.of(context).greetSubtitle,
                       style: const TextStyle(
                         fontWeight: FontWeight.w700,
                         fontSize: 16,
@@ -73,28 +78,34 @@ class HomePage extends StatelessWidget {
             ),
           ),
         ),
-        // Paper body.
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ListenableBuilder(
-                listenable: services.profile,
-                builder: (context, _) => services.profile.hasProfile
-                    ? const SizedBox.shrink()
-                    : const Padding(
-                        padding: EdgeInsets.only(bottom: 20),
-                        child: _ShopNudge(),
-                      ),
-              ),
-              const SectionTitle(AppStrings.quickTools),
+              SectionTitle(Copy.of(context).quickTools),
               const _QuickTools(),
               const SizedBox(height: 18),
-              const _IdeaCard(),
-              const SizedBox(height: 18),
-              SectionTitle(AppStrings.recentPosts),
-              _RecentPosts(history: services.history),
+              ListenableBuilder(
+                listenable: services.history,
+                builder: (context, _) {
+                  final copy = Copy.of(context);
+                  final empty = services.history.items.isEmpty;
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SectionTitle(
+                        copy.recentPosts,
+                        actionLabel: empty ? null : copy.seeAll,
+                        onAction: empty
+                            ? null
+                            : () => ShellScope.of(context).openTab(1),
+                      ),
+                      _RecentPosts(history: services.history),
+                    ],
+                  );
+                },
+              ),
             ],
           ),
         ),
@@ -144,8 +155,10 @@ class _HomeTopBar extends StatelessWidget {
             side: const BorderSide(color: AppColors.gold, width: 2.5),
           ),
           child: IconButton(
-            onPressed: () {},
-            icon: const Icon(Icons.notifications_none_rounded),
+            tooltip: Copy.of(context).openSettings,
+            onPressed: () =>
+                Navigator.of(context).pushNamed(AppRoutes.settings),
+            icon: const Icon(Icons.settings_outlined),
           ),
         ),
       ],
@@ -252,18 +265,18 @@ class _SnapHero extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 10),
-                const Text(
-                  AppStrings.snapAndPost,
-                  style: TextStyle(
+                Text(
+                  Copy.of(context).snapAndPost,
+                  style: const TextStyle(
                     fontWeight: FontWeight.w900,
                     fontSize: 32,
                     height: 1.2,
                     color: AppColors.gold,
                   ),
                 ),
-                const Text(
-                  AppStrings.snapAndPostHint,
-                  style: TextStyle(
+                Text(
+                  Copy.of(context).snapAndPostHint,
+                  style: const TextStyle(
                     fontWeight: FontWeight.w700,
                     fontSize: 14,
                     color: AppColors.white,
@@ -283,29 +296,63 @@ class _QuickTools extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    void soon() => ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(content: Text(AppStrings.comingPhase3)));
+    final copy = Copy.of(context);
+    final settings = AppScope.of(context).settings;
+    Future<void> pickVideo() async {
+      final services = AppScope.of(context);
+      try {
+        final video = await services.images.pickVideo(ImageSource.gallery);
+        if (video == null || !context.mounted) return;
+        await Navigator.of(context).pushNamed(
+          AppRoutes.editor,
+          arguments: VideoEditorArgs(path: video.path, name: video.name),
+        );
+      } on ApiException catch (e) {
+        if (!context.mounted) return;
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(e.message)));
+      }
+    }
+
+    void setLang(String code) {
+      settings.setAdLanguage(code);
+      final msg = code == 'en'
+          ? copy.languageSetForeign
+          : copy.languageSetArabic;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(msg)));
+    }
+
     return Row(
       children: [
+        _Tool(Icons.smart_display_outlined, copy.toolVideo, () {
+          pickVideo();
+        }),
         _Tool(
-          Icons.smart_display_outlined,
-          AppStrings.toolCaptions,
-          () => Navigator.of(context).pushNamed(AppRoutes.editor),
+          Icons.record_voice_over_outlined,
+          copy.toolArabic,
+          () => setLang('ar'),
+          selected: settings.adLanguage == 'ar',
         ),
-        _Tool(Icons.mic_none_rounded, AppStrings.toolVoice, soon),
-        _Tool(Icons.image_outlined, AppStrings.toolBg, soon),
-        _Tool(Icons.grid_view_rounded, AppStrings.toolTemplates, soon),
+        _Tool(
+          Icons.translate_rounded,
+          copy.toolForeign,
+          () => setLang('en'),
+          selected: settings.adLanguage == 'en',
+        ),
       ],
     );
   }
 }
 
 class _Tool extends StatelessWidget {
-  const _Tool(this.icon, this.label, this.onTap);
+  const _Tool(this.icon, this.label, this.onTap, {this.selected = false});
   final IconData icon;
   final String label;
   final VoidCallback onTap;
+  final bool selected;
 
   @override
   Widget build(BuildContext context) {
@@ -315,6 +362,7 @@ class _Tool extends StatelessWidget {
         child: OutlineBox(
           padding: const EdgeInsets.symmetric(vertical: 12),
           radius: 16,
+          color: selected ? AppColors.gold : AppColors.white,
           onTap: onTap,
           child: Column(
             children: [
@@ -337,79 +385,6 @@ class _Tool extends StatelessWidget {
   }
 }
 
-class _IdeaCard extends StatelessWidget {
-  const _IdeaCard();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.navy,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: AppColors.gold,
-          width: AppColors.outlineWidth,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Row(
-            children: [
-              Icon(Icons.auto_awesome, size: 16, color: AppColors.gold),
-              SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  AppStrings.ideaToday,
-                  style: TextStyle(
-                    color: AppColors.gold,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 14,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            AppStrings.ideaBody,
-            style: TextStyle(
-              color: AppColors.white,
-              fontWeight: FontWeight.w800,
-              fontSize: 17,
-              height: 1.5,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 12,
-            runSpacing: 10,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              ChunkyButton(
-                label: AppStrings.startClip,
-                height: 44,
-                expanded: false,
-                onPressed: () =>
-                    Navigator.of(context).pushNamed(AppRoutes.editor),
-              ),
-              const Text(
-                AppStrings.bestTime,
-                style: TextStyle(
-                  color: AppColors.navy,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 12,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _RecentPosts extends StatelessWidget {
   const _RecentPosts({required this.history});
   final HistoryService history;
@@ -419,7 +394,7 @@ class _RecentPosts extends StatelessWidget {
     return ListenableBuilder(
       listenable: history,
       builder: (context, _) {
-        final items = history.items.take(5).toList();
+        final items = history.items.take(2).toList();
         if (items.isEmpty) return const _EmptyPosts();
         return Column(
           children: [
@@ -435,7 +410,6 @@ class _RecentPosts extends StatelessWidget {
   }
 }
 
-/// Friendly empty state for «آخر منشوراتك».
 class _EmptyPosts extends StatelessWidget {
   const _EmptyPosts();
 
@@ -486,50 +460,3 @@ class _EmptyPosts extends StatelessWidget {
   }
 }
 
-/// Nudge to fill «محلي» when the profile is still empty.
-class _ShopNudge extends StatelessWidget {
-  const _ShopNudge();
-
-  @override
-  Widget build(BuildContext context) {
-    return OutlineBox(
-      color: AppColors.gold,
-      radius: 20,
-      onTap: () => Navigator.of(context).pushNamed(AppRoutes.profile),
-      child: Row(
-        children: [
-          Container(
-            width: 46,
-            height: 46,
-            decoration: BoxDecoration(
-              color: AppColors.navy,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: const Icon(Icons.storefront_outlined, color: AppColors.gold),
-          ),
-          const SizedBox(width: 12),
-          const Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  AppStrings.profileSetupTitle,
-                  style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16),
-                ),
-                Text(
-                  AppStrings.profileEmptyBody,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 13,
-                    height: 1.4,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const Icon(Icons.chevron_left_rounded),
-        ],
-      ),
-    );
-  }
-}
