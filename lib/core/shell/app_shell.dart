@@ -1,0 +1,170 @@
+import 'package:laqta/core/l10n/app_strings.dart';
+import 'package:laqta/core/router/app_routes.dart';
+import 'package:laqta/core/theme/app_colors.dart';
+import 'package:laqta/features/home/home_page.dart';
+import 'package:laqta/features/home/market_page.dart';
+import 'package:laqta/features/home/tools_page.dart';
+import 'package:laqta/features/account/account_page.dart';
+import 'package:material_ui/material_ui.dart';
+
+class AppShell extends StatefulWidget {
+  const AppShell({super.key});
+
+  @override
+  State<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends State<AppShell> {
+  int _index = 0;
+
+  static const _pages = <Widget>[
+    HomePage(),
+    MarketPage(),
+    ToolsPage(),
+    AccountPage(),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.paper,
+      body: IndexedStack(index: _index, children: _pages),
+      bottomNavigationBar: Container(
+        decoration: const BoxDecoration(
+          color: AppColors.navy,
+          border: Border(
+            top: BorderSide(
+              color: AppColors.gold,
+              width: AppColors.outlineWidth,
+            ),
+          ),
+        ),
+        child: SafeArea(
+          top: false,
+          // Fixed-height bar: big system fonts grow only a little here.
+          child: MediaQuery.withClampedTextScaling(
+            maxScaleFactor: 1.1,
+            child: SizedBox(
+              height: 68,
+              child: Row(
+                children: [
+                  _NavItem(
+                    Icons.home_outlined,
+                    AppStrings.navHome,
+                    _index == 0,
+                    () => setState(() => _index = 0),
+                  ),
+                  _NavItem(
+                    Icons.shopping_bag_outlined,
+                    AppStrings.navMarket,
+                    _index == 1,
+                    () => setState(() => _index = 1),
+                  ),
+                  Expanded(
+                    child: _CameraButton(
+                      onTap: () =>
+                          Navigator.of(context).pushNamed(AppRoutes.snap),
+                    ),
+                  ),
+                  _NavItem(
+                    Icons.tune_rounded,
+                    AppStrings.navTools,
+                    _index == 2,
+                    () => setState(() => _index = 2),
+                  ),
+                  _NavItem(
+                    Icons.person_outline_rounded,
+                    AppStrings.navAccount,
+                    _index == 3,
+                    () => setState(() => _index = 3),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _NavItem extends StatelessWidget {
+  const _NavItem(this.icon, this.label, this.selected, this.onTap);
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: InkWell(
+        onTap: onTap,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(5),
+              decoration: BoxDecoration(
+                color: selected ? AppColors.gold : Colors.transparent,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(
+                icon,
+                size: 22,
+                color: selected ? AppColors.navy : AppColors.gold,
+              ),
+            ),
+            Text(
+              label,
+              style: TextStyle(
+                fontWeight: FontWeight.w800,
+                fontSize: 11,
+                color: selected ? AppColors.gold : AppColors.mutedOnNavy,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CameraButton extends StatelessWidget {
+  const _CameraButton({required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Transform.translate(
+        offset: const Offset(0, -12),
+        child: Material(
+          color: AppColors.gold,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+            side: const BorderSide(
+              color: AppColors.gold,
+              width: AppColors.outlineWidth,
+            ),
+          ),
+          child: InkWell(
+            customBorder: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(18),
+            ),
+            onTap: onTap,
+            child: const SizedBox(
+              width: 62,
+              height: 62,
+              child: Icon(
+                Icons.photo_camera_outlined,
+                size: 30,
+                color: AppColors.navy,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,69 @@
+import 'package:laqta/core/router/app_routes.dart';
+import 'package:laqta/core/shell/app_shell.dart';
+import 'package:laqta/features/auth/login_page.dart';
+import 'package:laqta/features/onboarding/onboarding_page.dart';
+import 'package:laqta/features/plans/plans_page.dart';
+import 'package:laqta/features/profile/profile_page.dart';
+import 'package:laqta/features/snap_post/ready_post_page.dart';
+import 'package:laqta/features/snap_post/snap_page.dart';
+import 'package:laqta/features/video_captions/video_editor_page.dart';
+import 'package:material_ui/material_ui.dart';
+
+abstract final class AppRouter {
+  static Route<dynamic> onGenerateRoute(RouteSettings settings) {
+    Widget page;
+    switch (settings.name) {
+      case AppRoutes.onboarding:
+        page = const OnboardingPage();
+      case AppRoutes.login:
+        page = const LoginPage();
+      case AppRoutes.signIn:
+        page = const LoginPage(fromAccount: true);
+      case AppRoutes.profileSetup:
+        page = const ProfilePage(setup: true);
+      case AppRoutes.profile:
+        page = const ProfilePage();
+      case AppRoutes.snap:
+        page = const SnapPage();
+      case AppRoutes.post:
+        final args = settings.arguments;
+        page = args is ReadyPostArgs
+            ? ReadyPostPage(args: args)
+            : const AppShell();
+      case AppRoutes.editor:
+        page = const VideoEditorPage();
+      case AppRoutes.plans:
+        page = const PlansPage(showBack: true);
+      default:
+        page = const AppShell();
+    }
+    return LaqtaRoute<void>(settings: settings, builder: (_) => page);
+  }
+}
+
+/// Smooth route: a short fade with a small slide from the start edge.
+class LaqtaRoute<T> extends PageRouteBuilder<T> {
+  LaqtaRoute({required super.settings, required WidgetBuilder builder})
+    : super(
+        transitionDuration: const Duration(milliseconds: 280),
+        reverseTransitionDuration: const Duration(milliseconds: 220),
+        pageBuilder: (context, _, _) => builder(context),
+        transitionsBuilder: (context, animation, secondary, child) {
+          final curved = CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeOutCubic,
+            reverseCurve: Curves.easeInCubic,
+          );
+          return FadeTransition(
+            opacity: curved,
+            child: SlideTransition(
+              position: Tween<Offset>(
+                begin: const Offset(-0.04, 0),
+                end: Offset.zero,
+              ).animate(curved),
+              child: child,
+            ),
+          );
+        },
+      );
+}
