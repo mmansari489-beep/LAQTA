@@ -109,9 +109,24 @@ class Copy {
   String get useVideoManual => pick('تعديل فيديو يدوي', 'Manual video edit');
   String get pointsUnit => pick('نقاط', 'pts');
   String get supportTitle => pick('الدعم', 'Support');
+  static const contactEmail = 'LAQTA000@gmail.com';
+
   String get supportBody => pick(
-    'راسلنا على support@laqta.app ونرد عليك.',
-    'Email support@laqta.app and we will reply.',
+    'راسلنا على $contactEmail ونرد عليك.',
+    'Email $contactEmail and we will reply.',
+  );
+  String get privacyLinkSub => pick(
+    'الصفحة العامة /privacy-policy',
+    'Public page /privacy-policy',
+  );
+  String get termsLinkSub => pick(
+    'الصفحة العامة /terms',
+    'Public page /terms',
+  );
+  String get deleteLinkTitle => pick('حذف الحساب والبيانات', 'Delete account and data');
+  String get deleteLinkSub => pick(
+    'الصفحة العامة /delete-account',
+    'Public page /delete-account',
   );
   String get privacyTitle => pick('سياسة الخصوصية', 'Privacy policy');
   String get privacyBody => pick(

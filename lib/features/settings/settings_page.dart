@@ -1,4 +1,5 @@
 import 'package:laqta/core/l10n/app_strings.dart';
+import 'package:laqta/features/settings/legal_open.dart';
 import 'package:laqta/core/l10n/copy.dart';
 import 'package:laqta/core/l10n/labels.dart';
 import 'package:laqta/core/router/app_routes.dart';
@@ -456,13 +457,11 @@ class _HelpSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final copy = Copy.of(context);
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    void open(SettingsSection section) {
-      Navigator.of(context).pushNamed(AppRoutes.settings, arguments: section);
-    }
 
     return Column(
       children: [
         OutlineBox(
+          onTap: () => openLegalUrl('mailto:${Copy.contactEmail}'),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -472,6 +471,15 @@ class _HelpSection extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(copy.supportBody, style: const TextStyle(height: 1.5)),
+              const SizedBox(height: 4),
+              const Text(
+                Copy.contactEmail,
+                textDirection: TextDirection.ltr,
+                style: TextStyle(
+                  fontWeight: FontWeight.w900,
+                  color: AppColors.navy,
+                ),
+              ),
             ],
           ),
         ),
@@ -479,15 +487,22 @@ class _HelpSection extends StatelessWidget {
         _Entry(
           Icons.privacy_tip_outlined,
           copy.privacyTitle,
-          copy.settingsHelpSub,
-          () => open(SettingsSection.privacy),
+          copy.privacyLinkSub,
+          () => openLegalUrl('/privacy-policy'),
+          rtl: rtl,
+        ),
+        _Entry(
+          Icons.delete_outline_rounded,
+          copy.deleteLinkTitle,
+          copy.deleteLinkSub,
+          () => openLegalUrl('/delete-account'),
           rtl: rtl,
         ),
         _Entry(
           Icons.gavel_outlined,
           copy.termsTitle,
-          copy.settingsHelpSub,
-          () => open(SettingsSection.terms),
+          copy.termsLinkSub,
+          () => openLegalUrl('/terms'),
           rtl: rtl,
         ),
       ],

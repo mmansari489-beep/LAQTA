@@ -8,6 +8,15 @@ import { spawn } from 'node:child_process';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const webRoot = resolve(root, 'web');
+const legalRoot = resolve(root, 'legal');
+const legalPages = {
+  '/privacy-policy': 'privacy-policy.html',
+  '/privacy-policy.html': 'privacy-policy.html',
+  '/delete-account': 'delete-account.html',
+  '/delete-account.html': 'delete-account.html',
+  '/terms': 'terms.html',
+  '/terms.html': 'terms.html',
+};
 const backendPort = Number(process.env.BACKEND_PORT || 8787);
 const port = Number(process.env.PORT || 10000);
 
@@ -59,6 +68,14 @@ function proxy(req, res) {
   req.pipe(upstream);
 }
 
+function legalFile(pathname) {
+  const name = legalPages[pathname];
+  if (!name) return null;
+  const file = resolve(legalRoot, name);
+  if (!file.startsWith(legalRoot) || !existsSync(file)) return null;
+  return file;
+}
+
 function sendFile(res, file) {
   const type = types[extname(file).toLowerCase()] || 'application/octet-stream';
   res.writeHead(200, { 'content-type': type });
@@ -68,6 +85,20 @@ function sendFile(res, file) {
 const server = http.createServer((req, res) => {
   const url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
   if (isApi(url.pathname)) return proxy(req, res);
+  const legal = legalFile(url.pathname);
+  if (legal) {
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      res.writeHead(405);
+      res.end();
+      return;
+    }
+    if (req.method === 'HEAD') {
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+      res.end();
+      return;
+    }
+    return sendFile(res, legal);
+  }
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     res.writeHead(405);
     res.end();
