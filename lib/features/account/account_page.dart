@@ -1,4 +1,5 @@
 import 'package:laqta/core/l10n/app_strings.dart';
+import 'package:laqta/core/owner_build.dart';
 import 'package:laqta/core/l10n/copy.dart';
 import 'package:laqta/core/l10n/labels.dart';
 import 'package:laqta/core/router/app_routes.dart';
@@ -334,19 +335,25 @@ class _SessionCard extends StatelessWidget {
               style: const TextStyle(fontWeight: FontWeight.w800),
             ),
           if (!signedIn)
-            const Text(
-              AppStrings.guestModeBody,
-              style: TextStyle(fontWeight: FontWeight.w700, height: 1.5),
+            Text(
+              OwnerBuild.enabled
+                  ? (Copy.of(context).english
+                        ? 'Sign-in is not active in this owner test build. You can keep using the app as a guest.'
+                        : 'تسجيل الدخول غير مفعّل في نسخة تجربة المالك. تقدر تكمل كضيف.')
+                  : AppStrings.guestModeBody,
+              style: const TextStyle(fontWeight: FontWeight.w700, height: 1.5),
             ),
-          const SizedBox(height: 12),
-          ChunkyButton(
-            label: signedIn ? AppStrings.signOut : AppStrings.signIn,
-            variant: signedIn ? ChunkyVariant.white : ChunkyVariant.navy,
-            height: 46,
-            onPressed: signedIn
-                ? () => _signOut(context)
-                : () => Navigator.of(context).pushNamed(AppRoutes.signIn),
-          ),
+          if (!(OwnerBuild.enabled && !auth.available && !signedIn)) ...[
+            const SizedBox(height: 12),
+            ChunkyButton(
+              label: signedIn ? AppStrings.signOut : AppStrings.signIn,
+              variant: signedIn ? ChunkyVariant.white : ChunkyVariant.navy,
+              height: 46,
+              onPressed: signedIn
+                  ? () => _signOut(context)
+                  : () => Navigator.of(context).pushNamed(AppRoutes.signIn),
+            ),
+          ],
         ],
       ),
     );

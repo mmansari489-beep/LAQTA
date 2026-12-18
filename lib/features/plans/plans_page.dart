@@ -1,4 +1,5 @@
 import 'package:laqta/core/l10n/app_strings.dart';
+import 'package:laqta/core/owner_build.dart';
 import 'package:laqta/core/l10n/copy.dart';
 import 'package:laqta/core/l10n/labels.dart';
 import 'package:laqta/core/theme/app_colors.dart';
@@ -162,7 +163,7 @@ class _PlansPageState extends State<PlansPage> {
                 unit: _unit(PlanTier.free),
                 features: Copy.of(context).freeFeatures,
                 equivalence: planEquivalence(PlanTier.free),
-                footerChip: AppStrings.currentPlan,
+                footerChip: OwnerBuild.enabled ? null : AppStrings.currentPlan,
               ),
               const SizedBox(height: 16),
               _PlanCard(
@@ -171,7 +172,9 @@ class _PlansPageState extends State<PlansPage> {
                 unit: _unit(PlanTier.pro),
                 features: Copy.of(context).proFeatures,
                 equivalence: planEquivalence(PlanTier.pro),
-                footer: _subscribeButton(PlanTier.pro),
+                footer: OwnerBuild.enabled
+                    ? const _OwnerPayNote()
+                    : _subscribeButton(PlanTier.pro),
               ),
               const SizedBox(height: 16),
               _PlanCard(
@@ -182,7 +185,10 @@ class _PlansPageState extends State<PlansPage> {
                 highlighted: true,
                 features: Copy.of(context).premiumFeatures,
                 equivalence: planEquivalence(PlanTier.premium),
-                footer: _subscribeButton(PlanTier.premium),
+                footerChip: OwnerBuild.enabled ? AppStrings.currentPlan : null,
+                footer: OwnerBuild.enabled
+                    ? null
+                    : _subscribeButton(PlanTier.premium),
               ),
               const SizedBox(height: 16),
               _PlanCard(
@@ -194,10 +200,12 @@ class _PlansPageState extends State<PlansPage> {
                   Copy.of(context).topUpHint,
                 ],
                 equivalence: topUpEquivalence(),
-                footer: _storeButton(
-                  AppStrings.topUpNow,
-                  BillingProducts.topUp,
-                ),
+                footer: OwnerBuild.enabled
+                    ? const _OwnerPayNote()
+                    : _storeButton(
+                        AppStrings.topUpNow,
+                        BillingProducts.topUp,
+                      ),
               ),
               const SizedBox(height: 16),
               const _CostsCard(),
@@ -222,6 +230,22 @@ class _PlansPageState extends State<PlansPage> {
       backgroundColor: AppColors.paper,
       appBar: const LaqtaHeader(title: AppStrings.plansTitle),
       body: SafeArea(top: false, child: body),
+    );
+  }
+}
+
+class _OwnerPayNote extends StatelessWidget {
+  const _OwnerPayNote();
+
+  @override
+  Widget build(BuildContext context) {
+    final en = Copy.of(context).english;
+    return Text(
+      en
+          ? 'Google Play checkout is not active in this owner test build.'
+          : 'الدفع من Google Play غير مفعّل في نسخة تجربة المالك.',
+      textAlign: TextAlign.center,
+      style: const TextStyle(fontWeight: FontWeight.w800, height: 1.4),
     );
   }
 }

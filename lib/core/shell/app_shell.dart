@@ -1,4 +1,5 @@
 import 'package:laqta/core/l10n/copy.dart';
+import 'package:laqta/core/owner_build.dart';
 import 'package:laqta/core/router/app_routes.dart';
 import 'package:laqta/core/theme/app_colors.dart';
 import 'package:laqta/features/home/home_page.dart';
@@ -44,7 +45,12 @@ class _AppShellState extends State<AppShell> {
       openTab: (i) => setState(() => _index = i),
       child: Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      body: IndexedStack(index: _index, children: _pages),
+      body: Column(
+        children: [
+          if (OwnerBuild.enabled) const _OwnerBanner(),
+          Expanded(child: IndexedStack(index: _index, children: _pages)),
+        ],
+      ),
       bottomNavigationBar: Container(
         decoration: const BoxDecoration(
           color: AppColors.navy,
@@ -141,6 +147,36 @@ class _NavItem extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _OwnerBanner extends StatelessWidget {
+  const _OwnerBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    final en = Copy.of(context).english;
+    return Material(
+      color: AppColors.gold,
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
+          child: Text(
+            en
+                ? 'Owner test build · Premium · 3,500 test points · not the public app'
+                : 'نسخة تجربة المالك · بريميوم · ٣٥٠٠ نقطة للتجربة · ليست النسخة العامة',
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: AppColors.navy,
+              fontWeight: FontWeight.w800,
+              fontSize: 12,
+              height: 1.3,
+            ),
+          ),
         ),
       ),
     );

@@ -83,6 +83,7 @@ class AppServices {
       backend: firebase ? FirebaseAuthBackend() : const NoAuthBackend(),
     );
     final credits = CreditService(prefs);
+    await credits.applyOwnerGrant();
     final api = ApiClient(
       baseUrlProvider: () => settings.baseUrl,
       tokenProvider: auth.idToken,

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:laqta/core/owner_build.dart';
 import 'package:laqta/features/plans/plan_tier.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -37,6 +38,7 @@ class CreditService extends ChangeNotifier {
   PlanTier get plan {
     final server = _server;
     if (server != null) return PlanTier.fromId(server['plan'] as String?);
+    if (OwnerBuild.enabled) return OwnerBuild.plan;
     return _forcedPlan ?? PlanTier.fromId(_prefs.getString(_planKey));
   }
 
@@ -94,9 +96,10 @@ class CreditService extends ChangeNotifier {
     final server = _server;
     if (server != null) return (server['balance'] as num?)?.toInt() ?? 0;
     if (_prefs.getString(_periodKey) != _periodId) {
-      return plan.creditsPerPeriod;
+      return OwnerBuild.enabled ? OwnerBuild.testPoints : plan.creditsPerPeriod;
     }
-    return _prefs.getInt(_balanceKey) ?? plan.creditsPerPeriod;
+    return _prefs.getInt(_balanceKey) ??
+        (OwnerBuild.enabled ? OwnerBuild.testPoints : plan.creditsPerPeriod);
   }
 
   bool canAfford(int cost) => cost <= 0 || balance >= cost;
@@ -104,7 +107,24 @@ class CreditService extends ChangeNotifier {
   Future<void> _rollIfNeeded() async {
     if (_prefs.getString(_periodKey) == _periodId) return;
     await _prefs.setString(_periodKey, _periodId);
-    await _prefs.setInt(_balanceKey, plan.creditsPerPeriod);
+    await _prefs.setInt(
+      _balanceKey,
+      OwnerBuild.enabled ? OwnerBuild.testPoints : plan.creditsPerPeriod,
+    );
+  }
+
+  /// Owner test builds start on Premium with a large local balance.
+  /// Public builds never call this with [OwnerBuild.enabled] set.
+  Future<void> applyOwnerGrant() async {
+    if (!OwnerBuild.enabled) return;
+    await _prefs.setString(_planKey, OwnerBuild.plan.id);
+    if (_prefs.getString(_periodKey) != _periodId) {
+      await _prefs.setString(_periodKey, _periodId);
+      await _prefs.setInt(_balanceKey, OwnerBuild.testPoints);
+    } else if ((_prefs.getInt(_balanceKey) ?? 0) <= 0) {
+      await _prefs.setInt(_balanceKey, OwnerBuild.testPoints);
+    }
+    notifyListeners();
   }
 
   /// Deduct [cost] after a successful paid action. No-ops when [cost] is 0.
