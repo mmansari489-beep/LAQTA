@@ -114,6 +114,6 @@ void main() {
       TextDirection.ltr,
     );
     expect(Copy(true).navAds, 'My Ads');
-    expect(Copy(false).arabicSpeech, 'كلام بالعربي');
+    expect(Copy(false).arabicSpeech, 'نص بالعربي');
   });
 }

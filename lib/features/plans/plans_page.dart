@@ -4,21 +4,11 @@ import 'package:laqta/core/l10n/copy.dart';
 import 'package:laqta/core/l10n/labels.dart';
 import 'package:laqta/core/theme/app_colors.dart';
 
-import 'package:laqta/core/router/app_routes.dart';
 import 'package:laqta/features/plans/plan_tier.dart';
-import 'package:laqta/services/app_services.dart';
-import 'package:laqta/services/billing_service.dart';
-import 'package:laqta/shared/widgets/chunky_button.dart';
 import 'package:laqta/shared/widgets/laqta_header.dart';
 import 'package:laqta/shared/widgets/outline_box.dart';
 import 'package:laqta/shared/widgets/tag_chip.dart';
 import 'package:material_ui/material_ui.dart';
-
-void _soon(BuildContext context) {
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(const SnackBar(content: Text(AppStrings.subscribeSoon)));
-}
 
 class PlansPage extends StatefulWidget {
   const PlansPage({
@@ -46,44 +36,6 @@ class _PlansPageState extends State<PlansPage> {
     _yearly = widget.initialYearly;
   }
 
-  void _snack(String msg) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(msg)));
-  }
-
-  /// Real Play purchase when billing is ready; «قريباً» otherwise.
-  Future<void> _buy(String productId) async {
-    final services = AppScope.of(context);
-    final result = await services.billing.buy(productId);
-    if (!mounted) return;
-    switch (result) {
-      case BuyResult.started:
-        break;
-      case BuyResult.soon:
-        _soon(context);
-      case BuyResult.needsLogin:
-        _snack(AppStrings.loginToBuy);
-        await Navigator.of(context).pushNamed(AppRoutes.signIn);
-      case BuyResult.failed:
-        _snack(AppStrings.purchaseFailed);
-    }
-  }
-
-  Widget _storeButton(String label, String productId, {bool current = false}) {
-    final billing = AppScope.of(context).billing;
-    return ListenableBuilder(
-      listenable: billing,
-      builder: (context, _) => ChunkyButton(
-        label: current ? AppStrings.currentPlan : label,
-        variant: ChunkyVariant.navy,
-        busy: billing.busyProduct == productId,
-        onPressed: current ? null : () => _buy(productId),
-      ),
-    );
-  }
-
   String _price(PlanTier tier) =>
       (_yearly ? tier.yearlyPriceSar : tier.monthlyPriceSar).toString();
 
@@ -91,12 +43,6 @@ class _PlansPageState extends State<PlansPage> {
     if (tier == PlanTier.free) return AppStrings.sar;
     return _yearly ? AppStrings.perYear : AppStrings.perMonth;
   }
-
-  Widget _subscribeButton(PlanTier tier) => _storeButton(
-    AppStrings.subscribeNow,
-    BillingProducts.forTier(tier, yearly: _yearly),
-    current: AppScope.of(context).credits.plan == tier,
-  );
 
   @override
   Widget build(BuildContext context) {
@@ -172,9 +118,7 @@ class _PlansPageState extends State<PlansPage> {
                 unit: _unit(PlanTier.pro),
                 features: Copy.of(context).proFeatures,
                 equivalence: planEquivalence(PlanTier.pro),
-                footer: OwnerBuild.enabled
-                    ? const _OwnerPayNote()
-                    : _subscribeButton(PlanTier.pro),
+                footer: const _OwnerPayNote(),
               ),
               const SizedBox(height: 16),
               _PlanCard(
@@ -186,9 +130,7 @@ class _PlansPageState extends State<PlansPage> {
                 features: Copy.of(context).premiumFeatures,
                 equivalence: planEquivalence(PlanTier.premium),
                 footerChip: OwnerBuild.enabled ? AppStrings.currentPlan : null,
-                footer: OwnerBuild.enabled
-                    ? null
-                    : _subscribeButton(PlanTier.premium),
+                footer: const _OwnerPayNote(),
               ),
               const SizedBox(height: 16),
               _PlanCard(
@@ -200,12 +142,7 @@ class _PlansPageState extends State<PlansPage> {
                   Copy.of(context).topUpHint,
                 ],
                 equivalence: topUpEquivalence(),
-                footer: OwnerBuild.enabled
-                    ? const _OwnerPayNote()
-                    : _storeButton(
-                        AppStrings.topUpNow,
-                        BillingProducts.topUp,
-                      ),
+                footer: const _OwnerPayNote(),
               ),
               const SizedBox(height: 16),
               const _CostsCard(),
@@ -241,9 +178,10 @@ class _OwnerPayNote extends StatelessWidget {
   Widget build(BuildContext context) {
     final en = Copy.of(context).english;
     return Text(
+      key: const ValueKey('play-unavailable'),
       en
-          ? 'Google Play checkout is not active in this owner test build.'
-          : 'الدفع من Google Play غير مفعّل في نسخة تجربة المالك.',
+          ? 'Google Play checkout is not available yet.'
+          : 'الدفع من Google Play غير متاح حالياً.',
       textAlign: TextAlign.center,
       style: const TextStyle(fontWeight: FontWeight.w800, height: 1.4),
     );

@@ -35,9 +35,11 @@ class _OnboardingPageState extends State<OnboardingPage> {
     final services = AppScope.of(context);
     final navigator = Navigator.of(context);
     await services.settings.setOnboardingDone();
-    // After the intro: login (or guest), then the shop profile (skippable).
+    if (!services.auth.available && services.auth.needsLogin) {
+      await services.auth.continueAsGuest();
+    }
     navigator.pushReplacementNamed(
-      services.auth.needsLogin
+      services.auth.available && services.auth.needsLogin
           ? AppRoutes.login
           : services.settings.profilePromptDone
           ? AppRoutes.shell
@@ -94,9 +96,9 @@ class _OnboardingPageState extends State<OnboardingPage> {
                   setState(() => _page = i);
                 },
                 children: const [
-                  _Slide(index: 0, visual: _CameraVisual()),
-                  _Slide(index: 1, visual: _AdVisual()),
-                  _Slide(index: 2, visual: _ShareVisual()),
+                  _Slide(index: 0, total: _count, visual: _CameraVisual()),
+                  _Slide(index: 1, total: _count, visual: _AdVisual()),
+                  _Slide(index: 2, total: _count, visual: _ShareVisual()),
                 ],
               ),
             ),
@@ -109,15 +111,17 @@ class _OnboardingPageState extends State<OnboardingPage> {
                     children: [
                       for (var i = 0; i < _count; i++)
                         AnimatedContainer(
+                          key: ValueKey('onboard-dot-$i'),
                           duration: const Duration(milliseconds: 220),
-                          margin: const EdgeInsets.symmetric(horizontal: 4),
-                          width: i == _page ? 28 : 10,
-                          height: 10,
+                          margin: const EdgeInsets.symmetric(horizontal: 5),
+                          width: i == _page ? 28 : 12,
+                          height: 12,
                           decoration: BoxDecoration(
                             color: i == _page
                                 ? AppColors.gold
-                                : AppColors.mutedOnNavy.withValues(alpha: 0.4),
-                            borderRadius: BorderRadius.circular(5),
+                                : AppColors.gold.withValues(alpha: 0.45),
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(color: AppColors.gold, width: 1.5),
                           ),
                         ),
                     ],
@@ -138,9 +142,10 @@ class _OnboardingPageState extends State<OnboardingPage> {
 }
 
 class _Slide extends StatelessWidget {
-  const _Slide({required this.index, required this.visual});
+  const _Slide({required this.index, required this.total, required this.visual});
 
   final int index;
+  final int total;
   final Widget visual;
 
   @override
@@ -158,7 +163,7 @@ class _Slide extends StatelessWidget {
               // with a huge system font, only the real text scales.
               MediaQuery.withNoTextScaling(child: visual),
               const SizedBox(height: 28),
-              PriceTagChip(label: '${index + 1} من 3', dark: true, dot: true),
+              PriceTagChip(label: '${index + 1} من $total', dark: true),
               const SizedBox(height: 10),
               Text(
                 AppStrings.onboardTitles[index],

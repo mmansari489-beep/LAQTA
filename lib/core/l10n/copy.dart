@@ -38,15 +38,15 @@ class Copy {
   String get recentPosts => pick(AppStrings.recentPosts, 'Your latest posts');
   String get seeAll => pick(AppStrings.seeAllAds, 'See all');
   String get toolVideo => pick('فيديو\nبكتابة', 'Video\ncaptions');
-  String get toolArabic => pick(AppStrings.toolVoice, 'Arabic\nspeech');
-  String get toolForeign => pick(AppStrings.toolForeign, 'Foreign\nspeech');
+  String get toolArabic => pick(AppStrings.toolVoice, 'Arabic\ntext');
+  String get toolForeign => pick(AppStrings.toolForeign, 'Foreign\ntext');
   String get greet => pick(AppStrings.greet, 'Hello');
   String get greetSubtitle =>
       pick(AppStrings.greetSubtitle, 'Your ad is ready in seconds');
   String get languageSetArabic =>
-      pick('لغة الإعلان: كلام بالعربي', 'Ad language: Arabic');
+      pick('لغة نص الإعلان: عربي', 'Ad text language: Arabic');
   String get languageSetForeign =>
-      pick('لغة الإعلان: كلام بالأجنبي', 'Ad language: Foreign');
+      pick('لغة نص الإعلان: أجنبي', 'Ad text language: Foreign');
 
   String get myAdsTitle => pick('إعلاناتي', 'My Ads');
   String get myAdsEmptyTitle =>
@@ -57,15 +57,15 @@ class Copy {
 
   String get toolsTitle => pick(AppStrings.toolsTitle, 'Tools');
   String get toolsVideoGroup => pick('الفيديو', 'Video');
-  String get toolsSpeechGroup => pick('الكلام', 'Speech');
+  String get toolsSpeechGroup => pick('لغة النص', 'Text language');
   String get toolsSoonGroup => pick('قريبًا', 'Coming soon');
   String get toolVideoTitle => pick('فيديو بكتابة', 'Video with captions');
   String get toolVideoSub =>
       pick('تعديل بالذكاء أو بنفسك', 'AI edit or edit it yourself');
-  String get toolArabicTitle => pick('كلام بالعربي', 'Arabic speech');
-  String get toolForeignTitle => pick('كلام بالأجنبي', 'Foreign speech');
+  String get toolArabicTitle => pick('نص بالعربي', 'Arabic text');
+  String get toolForeignTitle => pick('نص بالأجنبي', 'Foreign text');
   String get toolSpeechSub =>
-      pick('لغة الإعلان والتعليق', 'Language for the ad and the voiceover');
+      pick('لغة نص الإعلان فقط، بدون تعليق صوتي', 'Ad text language only, no voiceover');
   String get toolSoonTitle => pick('إزالة الخلفية والقوالب', 'Background and templates');
   String get toolSoonSub => pick(AppStrings.comingSoon, 'Coming soon');
 
@@ -94,8 +94,8 @@ class Copy {
   String get themeDark => pick('داكن', 'Dark');
   String get notifications => pick('التنبيهات', 'Notifications');
   String get adLanguage => pick('لغة الإعلان', 'Ad language');
-  String get arabicSpeech => pick('كلام بالعربي', 'Arabic speech');
-  String get foreignSpeech => pick('كلام بالأجنبي', 'Foreign speech');
+  String get arabicSpeech => pick('نص بالعربي', 'Arabic text');
+  String get foreignSpeech => pick('نص بالأجنبي', 'Foreign text');
   String get toneLabel => pick(AppStrings.tone, 'Tone');
   String get storeName => pick(AppStrings.shopName, 'Store name');
   String get storePhone => pick(AppStrings.shopPhone, 'Contact number');
@@ -165,6 +165,15 @@ class Copy {
   String get videoColor => pick('لون الكتابة', 'Text color');
   String get videoSpeed => pick('السرعة', 'Speed');
   String get videoMute => pick('كتم الصوت', 'Mute');
+  String get videoVolume => pick('مستوى الصوت', 'Volume');
+  String get videoAiFailed => pick(
+    'تعديل الذكاء ما اشتغل. ما انخصمت نقاط.',
+    'The AI edit did not work. No points were taken.',
+  );
+  String get videoExportFailed => pick(
+    'ما قدرنا نحفظ الفيديو. ما انخصمت نقاط.',
+    'The video could not be saved. No points were taken.',
+  );
   String get videoPlayback => pick('العرض', 'Playback');
   String get videoNoFile =>
       pick('اختر فيديو عشان تشوف المعاينة', 'Choose a video to preview it');

@@ -62,7 +62,7 @@ void main() {
       expect(find.text(AppStrings.adReady), findsOneWidget);
       expect(find.textContaining('يد سوني أصلية'), findsWidgets);
       expect(find.text(aiLevelLabel(PlanTier.free)), findsOneWidget);
-      expect(find.text('180 ${AppStrings.sar}'), findsOneWidget);
+      expect(find.textContaining('180 ${AppStrings.sar}'), findsWidgets);
 
       expect(services.credits.balance, 12);
       expect(services.history.items, hasLength(1));
@@ -245,7 +245,10 @@ void main() {
     expect(find.text(AppStrings.topUpTitle), findsWidgets);
     expect(find.text(AppStrings.topUpOffer), findsOneWidget);
     expect(find.text(AppStrings.costPhotoAd), findsOneWidget);
-    expect(find.text(AppStrings.subscribeNow), findsNWidgets(2));
+    expect(find.text(AppStrings.subscribeNow), findsNothing);
+    expect(find.text(AppStrings.topUpNow), findsNothing);
+    expect(find.text(AppStrings.subscribeSoon), findsNothing);
+    expect(find.byKey(const ValueKey('play-unavailable')), findsWidgets);
 
     await tester.tap(find.text(AppStrings.billingYearly));
     await tester.pump();
@@ -258,9 +261,6 @@ void main() {
     expect(find.text('0'), findsOneWidget);
     expect(find.text('9'), findsOneWidget);
 
-    await tester.ensureVisible(find.text(AppStrings.topUpNow));
-    await tester.tap(find.text(AppStrings.topUpNow));
-    await tester.pumpAndSettle();
-    expect(find.text(AppStrings.subscribeSoon), findsOneWidget);
+    expect(find.text(AppStrings.subscribeSoon), findsNothing);
   });
 }

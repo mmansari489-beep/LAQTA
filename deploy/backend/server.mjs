@@ -372,6 +372,148 @@ function isHighDemand(err) {
   return err?.status === 429 || /gemini_http_503|gemini_http_429|high demand|unavailable|overloaded/i.test(msg);
 }
 
+const VIDEO_SCHEMA = {
+  type: 'OBJECT',
+  properties: {
+    title: { type: 'STRING' },
+    description: { type: 'STRING' },
+    hashtags: { type: 'ARRAY', items: { type: 'STRING' } },
+    suggested_price: { type: 'INTEGER', nullable: true },
+    best_time: { type: 'STRING' },
+    edit: {
+      type: 'OBJECT',
+      properties: {
+        hook: { type: 'STRING' },
+        trimStart: { type: 'NUMBER' },
+        trimEnd: { type: 'NUMBER' },
+        speed: { type: 'NUMBER' },
+        filter: { type: 'STRING' },
+        aspect: { type: 'STRING' },
+        rotation: { type: 'INTEGER' },
+        captions: {
+          type: 'ARRAY',
+          items: {
+            type: 'OBJECT',
+            properties: {
+              text: { type: 'STRING' },
+              start: { type: 'NUMBER' },
+              end: { type: 'NUMBER' },
+              position: { type: 'STRING' },
+              size: { type: 'NUMBER' },
+              color: { type: 'STRING' },
+            },
+            required: ['text', 'start', 'end'],
+          },
+        },
+      },
+    },
+  },
+  required: ['title', 'description', 'hashtags', 'best_time'],
+};
+
+export function sanitizeEdit(raw) {
+  const filters = ['none', 'warm', 'cool', 'mono', 'bright'];
+  const aspects = ['9:16', '1:1', '16:9'];
+  const speeds = [0.5, 1, 1.5, 2];
+  const rotations = [0, 90, 180, 270];
+  const captions = Array.isArray(raw?.captions) ? raw.captions : [];
+  return {
+    hook: String(raw?.hook || '').slice(0, 80),
+    trimStart: Math.max(0, Number(raw?.trimStart) || 0),
+    trimEnd: Math.max(0, Number(raw?.trimEnd) || 0),
+    speed: speeds.includes(Number(raw?.speed)) ? Number(raw.speed) : 1,
+    filter: filters.includes(raw?.filter) ? raw.filter : 'none',
+    aspect: aspects.includes(raw?.aspect) ? raw.aspect : '9:16',
+    rotation: rotations.includes(Number(raw?.rotation)) ? Number(raw.rotation) : 0,
+    captions: captions.slice(0, 4).map((c) => ({
+      text: String(c?.text || '').slice(0, 80),
+      start: Math.max(0, Number(c?.start) || 0),
+      end: Math.max(0, Number(c?.end) || 0),
+      position: ['top', 'middle', 'bottom'].includes(c?.position) ? c.position : 'bottom',
+      size: Math.min(42, Math.max(16, Number(c?.size) || 24)),
+      color: ['gold', 'white', 'navy'].includes(c?.color) ? c.color : 'gold',
+    })).filter((c) => c.text),
+  };
+}
+
+async function generateContent(cfg, ai, parts, schema) {
+  const generationConfig = {
+    temperature: 0.7,
+    responseMimeType: 'application/json',
+    responseSchema: schema,
+  };
+  if (ai.thinkingLevel) {
+    generationConfig.thinkingConfig = { thinkingLevel: ai.thinkingLevel };
+  }
+  const endpoint = `${cfg.geminiBase}/models/${encodeURIComponent(ai.model)}:generateContent`;
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': cfg.apiKey },
+    signal: AbortSignal.timeout(cfg.timeoutMs),
+    body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig }),
+  });
+  if (!response.ok) {
+    const raw = redactSecrets(await response.text().catch(() => ''), cfg.apiKey);
+    let detail = '';
+    try {
+      detail = JSON.parse(raw)?.error?.message || '';
+    } catch {
+      detail = raw.slice(0, 300);
+    }
+    const msg = detail ? `gemini_http_${response.status}: ${detail}` : `gemini_http_${response.status}`;
+    process.stderr.write(`[laqta-proxy] ${msg} model=${ai.model}\n`);
+    const err = new Error(msg);
+    err.status = response.status === 429 ? 429 : 502;
+    throw err;
+  }
+  const data = await response.json();
+  const text = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '';
+  const parsed = safeJson(text);
+  if (!parsed) {
+    const err = new Error('gemini_bad_output');
+    err.status = 502;
+    throw err;
+  }
+  return parsed;
+}
+
+export async function callGeminiVideo(cfg, input) {
+  const parts = [{ text: buildVideoPrompt(input) }];
+  for (const frame of input.frames || []) {
+    parts.push({ inline_data: { mime_type: frame.mimeType, data: frame.imageBase64 } });
+  }
+  const primary = aiForPlan(input.plan, cfg);
+  const lite = { model: cfg.planAi?.free?.model || 'gemini-flash-lite-latest' };
+  const chain = [primary];
+  if (lite.model !== primary.model) chain.push(lite);
+  let last;
+  for (const ai of chain) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const raw = await generateContent(cfg, ai, parts, VIDEO_SCHEMA);
+        const ad = cleanAd(
+          {
+            ...normalize(raw, input.platform),
+            source: 'gemini',
+            plan: input.plan || 'free',
+            model: ai.model,
+            edit: sanitizeEdit(raw.edit),
+          },
+          input.language,
+        );
+        return ad;
+      } catch (err) {
+        last = err;
+        if (!isHighDemand(err)) throw err;
+      }
+    }
+  }
+  const err = new Error('video_ai_unavailable');
+  err.status = 503;
+  err.cause = last;
+  throw err;
+}
+
 function redactSecrets(text, apiKey = '') {
   let out = String(text ?? '');
   if (apiKey) out = out.split(apiKey).join('[redacted]');
@@ -483,16 +625,7 @@ export function createApp(overrides = {}) {
         const input = { ...v.value, plan: acct.plan };
         let ad;
         try {
-          ad = cfg.apiKey
-            ? await callGemini(cfg, {
-                ...input,
-                imageBase64: '',
-                mimeType: 'image/jpeg',
-                instruction: null,
-                previous: null,
-                hasImage: false,
-              })
-            : demoVideo(input);
+          ad = cfg.apiKey ? await callGeminiVideo(cfg, input) : cleanAd(demoVideo(input), input.language);
         } catch (e) {
           acct.refund();
           throw e;

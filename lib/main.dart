@@ -62,7 +62,7 @@ class LaqtaApp extends StatelessWidget {
         // First launch → 3 intro screens → login (or guest) → shop profile.
         initialRoute: !services.settings.onboardingDone
             ? AppRoutes.onboarding
-            : services.auth.needsLogin
+            : services.auth.available && services.auth.needsLogin
             ? AppRoutes.login
             : AppRoutes.shell,
         onGenerateRoute: AppRouter.onGenerateRoute,

@@ -159,6 +159,7 @@ class _LoginPageState extends State<LoginPage> {
                   color: AppColors.white,
                 ),
               ),
+              if (auth.available) ...[
               const SizedBox(height: 22),
               OutlineBox(
                 radius: 22,
@@ -190,18 +191,6 @@ class _LoginPageState extends State<LoginPage> {
                 busy: _busy == _Busy.google,
                 onPressed: _google,
               ),
-              if (!auth.available) ...[
-                const SizedBox(height: 12),
-                const Text(
-                  AppStrings.loginNotReady,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    height: 1.5,
-                    color: AppColors.mutedOnNavy,
-                  ),
-                ),
               ],
               if (!widget.fromAccount) ...[
                 const SizedBox(height: 12),

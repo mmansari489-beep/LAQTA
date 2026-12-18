@@ -14,8 +14,8 @@ abstract final class AppStrings {
 
   static const quickTools = 'أدوات سريعة';
   static const toolCaptions = 'فيديو\nبكتابة';
-  static const toolVoice = 'كلام\nبالعربي';
-  static const toolForeign = 'كلام\nبالأجنبي';
+  static const toolVoice = 'نص\nبالعربي';
+  static const toolForeign = 'نص\nبالأجنبي';
   static const seeAllAds = 'شوف الكل';
   static const toolBg = 'إزالة\nالخلفية';
   static const toolTemplates = 'قوالب\nجاهزة';

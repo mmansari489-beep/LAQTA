@@ -58,6 +58,8 @@ class HomePage extends StatelessWidget {
                         p.hasName
                             ? '${p.name}، ${Copy.of(context).greetSubtitle}'
                             : Copy.of(context).greetSubtitle,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontWeight: FontWeight.w700,
                           fontSize: 16,
@@ -206,22 +208,19 @@ class _HomeTopBar extends StatelessWidget {
       children: [
         LogoBadge(onLongPress: () => _showServerDialog(context, services)),
         const SizedBox(width: 10),
-        const Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              AppStrings.appName,
-              style: TextStyle(
-                fontWeight: FontWeight.w900,
-                fontSize: 26,
-                height: 1.1,
-                color: AppColors.gold,
-                letterSpacing: 1,
-              ),
+        const Expanded(
+          child: Text(
+            AppStrings.appName,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontWeight: FontWeight.w900,
+              fontSize: 26,
+              height: 1.1,
+              color: AppColors.gold,
             ),
-          ],
+          ),
         ),
-        const Spacer(),
         Material(
           color: AppColors.navy,
           shape: RoundedRectangleBorder(

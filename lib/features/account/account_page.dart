@@ -1,5 +1,4 @@
 import 'package:laqta/core/l10n/app_strings.dart';
-import 'package:laqta/core/owner_build.dart';
 import 'package:laqta/core/l10n/copy.dart';
 import 'package:laqta/core/l10n/labels.dart';
 import 'package:laqta/core/router/app_routes.dart';
@@ -336,14 +335,14 @@ class _SessionCard extends StatelessWidget {
             ),
           if (!signedIn)
             Text(
-              OwnerBuild.enabled
+              !auth.available
                   ? (Copy.of(context).english
-                        ? 'Sign-in is not active in this owner test build. You can keep using the app as a guest.'
-                        : 'تسجيل الدخول غير مفعّل في نسخة تجربة المالك. تقدر تكمل كضيف.')
+                        ? 'Sign-in is not available. Continue as a guest.'
+                        : 'تسجيل الدخول غير متاح. كمّل كضيف.')
                   : AppStrings.guestModeBody,
               style: const TextStyle(fontWeight: FontWeight.w700, height: 1.5),
             ),
-          if (!(OwnerBuild.enabled && !auth.available && !signedIn)) ...[
+          if (auth.available || signedIn) ...[
             const SizedBox(height: 12),
             ChunkyButton(
               label: signedIn ? AppStrings.signOut : AppStrings.signIn,

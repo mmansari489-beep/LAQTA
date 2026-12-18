@@ -3,17 +3,32 @@ package com.laqta.app
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.Intent
+import android.graphics.Bitmap
+import android.media.MediaMetadataRetriever
 import android.net.Uri
 import androidx.core.content.FileProvider
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import java.io.ByteArrayOutputStream
 import java.io.File
 
 /// Hands a saved ad to another app. Laqta does not publish the post.
 class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, VIDEO_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                if (call.method != "frames") {
+                    result.notImplemented()
+                    return@setMethodCallHandler
+                }
+                val path = call.argument<String>("path") ?: ""
+                Thread {
+                    val frames = extractFrames(path)
+                    runOnUiThread { result.success(frames) }
+                }.start()
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
             .setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -101,7 +116,38 @@ class MainActivity : FlutterActivity() {
         return null
     }
 
+    private fun extractFrames(path: String): List<ByteArray> {
+        if (path.isEmpty()) return emptyList()
+        val retriever = MediaMetadataRetriever()
+        return try {
+            retriever.setDataSource(path)
+            val durationMs = retriever.extractMetadata(
+                MediaMetadataRetriever.METADATA_KEY_DURATION,
+            )?.toLongOrNull() ?: 0L
+            val timesUs = listOf(
+                150_000L,
+                durationMs * 400,
+                (durationMs * 1000 - 150_000L).coerceAtLeast(0L),
+            )
+            timesUs.mapNotNull { time ->
+                val frame = retriever.getFrameAtTime(time, MediaMetadataRetriever.OPTION_CLOSEST)
+                    ?: return@mapNotNull null
+                val scaled = Bitmap.createScaledBitmap(frame, 320, 180, true)
+                val out = ByteArrayOutputStream()
+                scaled.compress(Bitmap.CompressFormat.JPEG, 60, out)
+                if (scaled != frame) scaled.recycle()
+                frame.recycle()
+                out.toByteArray()
+            }
+        } catch (_: Exception) {
+            emptyList()
+        } finally {
+            retriever.release()
+        }
+    }
+
     companion object {
         private const val CHANNEL = "com.laqta.app/platform_post"
+        private const val VIDEO_CHANNEL = "com.laqta.app/video_edit"
     }
 }

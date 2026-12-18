@@ -1,7 +1,7 @@
 import http from 'node:http';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createApp, validate, validateVideo, buildPrompt, normalize, demoAd, aiForPlan, DEFAULT_PLAN_AI } from './server.mjs';
+import { createApp, validate, validateVideo, buildPrompt, normalize, demoAd, aiForPlan, DEFAULT_PLAN_AI, cleanScript } from './server.mjs';
 
 async function withServer(overrides, fn) {
   const server = createApp({ apiKey: '', ...overrides });
@@ -88,6 +88,12 @@ test('video edit charges 10 for AI and 5 for manual, in demo mode', () =>
     assert.equal(validateVideo({ mode: 'nope' }).error, 'invalid_mode');
     assert.equal(validateVideo({ mode: 'ai' }).value.action, 'videoAi');
     assert.equal(validateVideo({ mode: 'manual' }).value.action, 'videoManual');
+    assert.equal(validateVideo({
+      mode: 'ai',
+      frames: [{ imageBase64: 'QQ==', mimeType: 'image/jpeg' }],
+    }).value.frames.length, 1);
+    assert.equal(cleanScript('تيك توק'), 'تيك توك');
+    assert.ok(aiJson.edit?.captions?.length);
   }));
 
 test('validate + prompt + normalize', () => {
@@ -202,4 +208,58 @@ test('live path: plan selects model and thinkingLevel (fake Gemini)', async () =
   assert.equal(seen[0].body.generationConfig.thinkingConfig, undefined);
   assert.equal(seen[1].url, '/v1beta/models/gemini-pro-latest:generateContent');
   assert.equal(seen[1].body.generationConfig.thinkingConfig.thinkingLevel, 'HIGH');
+});
+
+test('video AI sends frames and falls back after a 503', async () => {
+  const seen = [];
+  const fake = http.createServer((req, res) => {
+    const chunks = [];
+    req.on('data', (c) => chunks.push(c));
+    req.on('end', () => {
+      const body = JSON.parse(Buffer.concat(chunks).toString());
+      seen.push(req.url);
+      if (req.url.includes('gemini-3-flash-preview')) {
+        res.writeHead(503, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: { message: 'This model is currently experiencing high demand.' } }));
+        return;
+      }
+      const out = {
+        title: 'ساعة ذهبية',
+        description: 'ساعة ذهبية نظيفة',
+        hashtags: ['ساعة'],
+        suggested_price: 200,
+        best_time: 'اليوم 8 مساءً',
+        edit: { hook: 'فرصة اليوم…', captions: [{ text: 'ذهبية', start: 0, end: 3 }] },
+      };
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify(out) }] } }] }));
+      assert.equal(body.contents[0].parts.length, 2);
+    });
+  });
+  await new Promise((r) => fake.listen(0, '127.0.0.1', r));
+  try {
+    await withServer(
+      { apiKey: 'test-key', geminiBase: `http://127.0.0.1:${fake.address().port}/v1beta` },
+      async (base) => {
+        const response = await fetch(`${base}/v1/video/edit`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            mode: 'ai',
+            language: 'ar',
+            plan: 'pro',
+            frames: [{ imageBase64: 'QQ==', mimeType: 'image/jpeg' }],
+          }),
+        });
+        assert.equal(response.status, 200);
+        const json = await response.json();
+        assert.equal(json.model, 'gemini-flash-lite-latest');
+        assert.equal(json.edit.hook, 'فرصة اليوم…');
+      },
+    );
+  } finally {
+    fake.close();
+  }
+  assert.equal(seen.filter((url) => url.includes('gemini-3-flash-preview')).length, 2);
+  assert.ok(seen.some((url) => url.includes('gemini-flash-lite-latest')));
 });

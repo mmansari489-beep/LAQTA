@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:laqta/core/l10n/app_strings.dart';
+import 'package:laqta/core/l10n/copy.dart';
 import 'package:laqta/core/l10n/labels.dart';
 import 'package:laqta/core/theme/app_colors.dart';
 import 'package:laqta/features/plans/out_of_credits_dialog.dart';
@@ -54,7 +55,10 @@ class ReadyPostPage extends StatefulWidget {
 
 class _ReadyPostPageState extends State<ReadyPostPage> {
   late GeneratedAd _ad;
+  late String _baseDescription;
   late final TextEditingController _text;
+  late final TextEditingController _price;
+  late final TextEditingController _details;
   late PreviewKind _preview;
   EditInstruction? _editing;
   String? _error;
@@ -63,6 +67,9 @@ class _ReadyPostPageState extends State<ReadyPostPage> {
   void initState() {
     super.initState();
     _ad = widget.args.ad;
+    _baseDescription = _ad.description;
+    _price = TextEditingController(text: _ad.suggestedPrice?.toString() ?? '');
+    _details = TextEditingController();
     _text = TextEditingController(text: _ad.toShareText());
     _preview = PreviewKind.forPlatform(widget.args.platform);
   }
@@ -70,7 +77,25 @@ class _ReadyPostPageState extends State<ReadyPostPage> {
   @override
   void dispose() {
     _text.dispose();
+    _price.dispose();
+    _details.dispose();
     super.dispose();
+  }
+
+  void _rewriteShareText() {
+    final digits = _price.text.replaceAll(RegExp(r'[^0-9]'), '');
+    final price = int.tryParse(digits);
+    final extra = _details.text.trim();
+    final next = GeneratedAd(
+      title: _ad.title,
+      description: extra.isEmpty ? _baseDescription : '$_baseDescription\n$extra',
+      hashtags: _ad.hashtags,
+      suggestedPrice: price,
+      bestTime: _ad.bestTime,
+      source: _ad.source,
+    );
+    _text.text = next.toShareText();
+    setState(() => _ad = next);
   }
 
   /// What gets copied / shared: the (possibly hand-edited) text field.
@@ -128,6 +153,9 @@ class _ReadyPostPageState extends State<ReadyPostPage> {
       if (mounted) {
         setState(() {
           _ad = next;
+          _baseDescription = next.description;
+          _price.text = next.suggestedPrice?.toString() ?? '';
+          _details.clear();
           _text.text = next.toShareText();
         });
       }
@@ -189,13 +217,6 @@ class _ReadyPostPageState extends State<ReadyPostPage> {
                     ),
                   ),
                 ],
-              ),
-              const SizedBox(height: 8),
-              ChunkyButton(
-                label: AppStrings.publishInLaqta,
-                variant: ChunkyVariant.white,
-                height: 46,
-                onPressed: () => _snack(AppStrings.publishSoon),
               ),
             ],
           ),
@@ -303,6 +324,7 @@ class _ReadyPostPageState extends State<ReadyPostPage> {
               duration: const Duration(milliseconds: 150),
               opacity: busy ? 0.4 : 1,
               child: LaqtaTextField(
+                key: const ValueKey('post-text'),
                 controller: _text,
                 hint: AppStrings.postTextHint,
                 minLines: 6,
@@ -325,19 +347,26 @@ class _ReadyPostPageState extends State<ReadyPostPage> {
               runSpacing: 10,
               crossAxisAlignment: WrapCrossAlignment.end,
               children: [
-                if (_ad.suggestedPrice != null)
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const _Label(AppStrings.suggestedPrice),
-                      PriceTagChip(
-                        label: '${_ad.suggestedPrice} ${AppStrings.sar}',
-                        dark: true,
-                        dot: true,
-                      ),
-                    ],
+                SizedBox(
+                  width: 140,
+                  child: LaqtaTextField(
+                    controller: _price,
+                    label: AppStrings.suggestedPrice,
+                    hint: '0',
+                    keyboardType: TextInputType.number,
+                    ltr: true,
+                    onChanged: (_) => _rewriteShareText(),
                   ),
+                ),
+                SizedBox(
+                  width: 220,
+                  child: LaqtaTextField(
+                    controller: _details,
+                    label: Copy.of(context).pick('تفاصيل إضافية', 'Extra details'),
+                    hint: Copy.of(context).pick('لون، حالة، مقاس', 'Color, condition, size'),
+                    onChanged: (_) => _rewriteShareText(),
+                  ),
+                ),
                 if (_ad.bestTime != null)
                   PriceTagChip(
                     label: '${AppStrings.bestTimeShort} · ${_ad.bestTime}',
@@ -429,24 +458,6 @@ class _ReadyPostPageState extends State<ReadyPostPage> {
       ),
     );
   }
-}
-
-class _Label extends StatelessWidget {
-  const _Label(this.text);
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 2),
-    child: Text(
-      text,
-      style: const TextStyle(
-        fontSize: 12,
-        fontWeight: FontWeight.w800,
-        color: AppColors.muted,
-      ),
-    ),
-  );
 }
 
 class _EditChip extends StatelessWidget {

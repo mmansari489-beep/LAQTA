@@ -44,6 +44,10 @@ void main() {
       final (services, _) = await testServices(onboarded: false);
       await boot(tester, services);
       expect(find.text(AppStrings.onboardTitles[0]), findsOneWidget);
+      expect(find.text('1 من 3'), findsOneWidget);
+      expect(find.byKey(const ValueKey('onboard-dot-0')), findsOneWidget);
+      expect(find.byKey(const ValueKey('onboard-dot-1')), findsOneWidget);
+      expect(find.byKey(const ValueKey('onboard-dot-2')), findsOneWidget);
       expect(find.text(AppStrings.skip), findsOneWidget);
 
       await tester.tap(find.text(AppStrings.next));
@@ -55,9 +59,8 @@ void main() {
       expect(find.text(AppStrings.letsStart), findsOneWidget);
       await tester.tap(find.text(AppStrings.letsStart));
       await tester.pumpAndSettle();
-      // Login screen → «جرّب بدون حساب».
-      expect(find.text(AppStrings.loginTitle), findsOneWidget);
-      await tapVisible(tester, AppStrings.tryAsGuest);
+      expect(find.text(AppStrings.loginTitle), findsNothing);
+      expect(find.text('1 من 3'), findsNothing);
 
       // Then the (skippable) shop profile prompt.
       expect(find.text(AppStrings.profileSetupTitle), findsWidgets);
@@ -95,9 +98,7 @@ void main() {
       await boot(tester, services);
       await tester.tap(find.text(AppStrings.skip));
       await tester.pumpAndSettle();
-      // Login screen → «جرّب بدون حساب».
-      expect(find.text(AppStrings.loginTitle), findsOneWidget);
-      await tapVisible(tester, AppStrings.tryAsGuest);
+      expect(find.text(AppStrings.loginTitle), findsNothing);
       expect(find.text(AppStrings.snapAndPost), findsOneWidget);
     });
   });
@@ -110,9 +111,7 @@ void main() {
       await boot(tester, services);
       await tester.tap(find.text(AppStrings.skip)); // intro
       await tester.pumpAndSettle();
-      // Login screen → «جرّب بدون حساب».
-      expect(find.text(AppStrings.loginTitle), findsOneWidget);
-      await tapVisible(tester, AppStrings.tryAsGuest);
+      expect(find.text(AppStrings.loginTitle), findsNothing);
 
       final fields = find.byType(TextField);
       await tester.enterText(fields.at(0), 'بقالة النخيل');
@@ -209,7 +208,10 @@ void main() {
       await boot(tester, services);
       await generate(tester);
 
-      final field = find.byType(TextField);
+      final field = find.descendant(
+        of: find.byKey(const ValueKey('post-text')),
+        matching: find.byType(EditableText),
+      );
       await tester.scrollUntilVisible(
         field,
         200,
@@ -253,9 +255,7 @@ void main() {
       expect(tester.takeException(), isNull, reason: 'onboarding 3');
       await tester.tap(find.text(AppStrings.letsStart));
       await tester.pumpAndSettle();
-      // Login screen → «جرّب بدون حساب».
-      expect(find.text(AppStrings.loginTitle), findsOneWidget);
-      await tapVisible(tester, AppStrings.tryAsGuest);
+      expect(find.text(AppStrings.loginTitle), findsNothing);
       expect(tester.takeException(), isNull, reason: 'profile setup');
       await tester.tap(find.text(AppStrings.skip));
       await tester.pumpAndSettle();

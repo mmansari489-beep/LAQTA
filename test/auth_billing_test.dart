@@ -96,12 +96,8 @@ void main() {
       final (services, reqs) = await testServices(onboarded: false);
       await boot(tester, services);
       await tapText(tester, AppStrings.skip); // intro
-      expect(find.text(AppStrings.loginTitle), findsOneWidget);
-      expect(find.text(AppStrings.googleSignIn), findsOneWidget);
-      expect(find.text(AppStrings.sendCode), findsOneWidget);
-      expect(services.auth.needsLogin, isTrue);
-
-      await tapText(tester, AppStrings.tryAsGuest);
+      expect(find.text(AppStrings.loginNotReady), findsNothing);
+      expect(find.text(AppStrings.loginTitle), findsNothing);
       expect(services.auth.isGuest, isTrue);
       expect(find.text(AppStrings.profileSetupTitle), findsWidgets);
 
@@ -114,24 +110,14 @@ void main() {
       expect(reqs, isEmpty);
     });
 
-    testWidgets('onboarded but never chose → app opens on login', (
+    testWidgets('onboarded but never chose, no Firebase → home as guest', (
       tester,
     ) async {
       final (services, _) = await testServices(guest: false);
       await boot(tester, services);
-      expect(find.text(AppStrings.loginTitle), findsOneWidget);
-    });
-
-    testWidgets('no Firebase yet: login explains, guest still works', (
-      tester,
-    ) async {
-      final (services, _) = await testServices(guest: false);
-      await boot(tester, services);
-      expect(find.text(AppStrings.loginNotReady), findsOneWidget);
-      await tapText(tester, AppStrings.googleSignIn);
-      expect(find.text(AppStrings.loginNotReady), findsNWidgets(2));
-      expect(services.auth.needsLogin, isTrue);
-      await tapText(tester, AppStrings.tryAsGuest);
+      expect(find.text(AppStrings.loginNotReady), findsNothing);
+      expect(find.text(AppStrings.loginTitle), findsNothing);
+      expect(find.text(AppStrings.snapAndPost), findsOneWidget);
       expect(services.auth.isGuest, isTrue);
     });
   });
@@ -280,7 +266,9 @@ void main() {
       await tester.binding.setSurfaceSize(const Size(420, 4000));
       await tester.pumpAndSettle();
       await tapText(tester, 'رصيدك: 15 نقطة');
-      await tester.tap(find.text(AppStrings.subscribeNow).first);
+      expect(find.text(AppStrings.subscribeNow), findsNothing);
+      final started = await services.billing.buy('laqta_pro_monthly');
+      expect(started, BuyResult.started);
       await tester.pump(const Duration(milliseconds: 100));
       expect(services.billing.busyProduct, 'laqta_pro_monthly');
       final (id, consumable, account) = store.bought.single;
@@ -325,7 +313,8 @@ void main() {
       await tester.pumpAndSettle();
       await tapText(tester, 'رصيدك: 15 نقطة');
       await tapText(tester, AppStrings.billingYearly);
-      await tester.tap(find.text(AppStrings.subscribeNow).last);
+      expect(find.text(AppStrings.subscribeNow), findsNothing);
+      await services.billing.buy('laqta_premium_yearly');
       await tester.pump(const Duration(milliseconds: 100));
       // The user closes the Play sheet.
       store.controller.add(const [
@@ -336,9 +325,7 @@ void main() {
         ),
       ]);
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text(AppStrings.topUpNow));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(AppStrings.topUpNow));
+      await services.billing.buy(BillingProducts.topUp);
       await tester.pump(const Duration(milliseconds: 100));
       expect(store.bought.map((b) => (b.$1, b.$2)), [
         ('laqta_premium_yearly', false),
@@ -356,10 +343,9 @@ void main() {
       await tester.binding.setSurfaceSize(const Size(420, 4000));
       await tester.pumpAndSettle();
       await tapText(tester, 'رصيدك: 15 نقطة');
-      await tester.tap(find.text(AppStrings.subscribeNow).first);
-      await tester.pumpAndSettle();
+      expect(find.text(AppStrings.subscribeNow), findsNothing);
+      expect(await services.billing.buy('laqta_pro_monthly'), BuyResult.needsLogin);
       expect(store.bought, isEmpty);
-      expect(find.text(AppStrings.loginTitle), findsOneWidget);
     });
 
     testWidgets('no Play Store / products → «قريباً»', (tester) async {
@@ -374,10 +360,9 @@ void main() {
       await tester.binding.setSurfaceSize(const Size(420, 4000));
       await tester.pumpAndSettle();
       await tapText(tester, 'رصيدك: 15 نقطة');
-      await tester.tap(find.text(AppStrings.subscribeNow).first);
-      await tester.pumpAndSettle();
+      expect(find.text(AppStrings.subscribeSoon), findsNothing);
+      expect(await services.billing.buy('laqta_pro_monthly'), BuyResult.soon);
       expect(store.bought, isEmpty);
-      expect(find.text(AppStrings.subscribeSoon), findsOneWidget);
     });
 
     testWidgets('server not ready → purchase kept with Play (not finished)', (

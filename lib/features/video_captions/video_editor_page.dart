@@ -3,6 +3,9 @@ import 'package:laqta/core/theme/app_colors.dart';
 import 'package:laqta/features/plans/out_of_credits_dialog.dart';
 import 'package:laqta/features/plans/plan_tier.dart';
 import 'package:laqta/features/snap_post/models/generated_ad.dart';
+import 'package:laqta/features/video_captions/clip_source.dart';
+import 'package:laqta/features/video_captions/video_edit_plan.dart';
+import 'package:laqta/features/video_captions/video_media.dart';
 import 'package:laqta/services/api_client.dart';
 import 'package:laqta/services/app_services.dart';
 import 'package:laqta/shared/widgets/chunky_button.dart';
@@ -12,6 +15,7 @@ import 'package:laqta/shared/widgets/laqta_watermark.dart';
 import 'package:laqta/shared/widgets/section_title.dart';
 import 'package:laqta/shared/widgets/tag_chip.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:video_player/video_player.dart';
 
 class VideoEditorArgs {
   const VideoEditorArgs({this.path, this.name});
@@ -44,10 +48,30 @@ class _VideoEditorPageState extends State<VideoEditorPage> {
   double _end = 1;
   double _speed = 1;
   bool _muted = false;
+  double _volume = 1;
   String _position = 'bottom';
+  String _filter = 'none';
+  String _aspect = '9:16';
+  int _rotation = 0;
+  String _tool = 'trim';
   Color _color = AppColors.gold;
   String? _hook;
   final _overlay = TextEditingController();
+  VideoPlayerController? _player;
+  bool _playerReady = false;
+
+  String? get _clip {
+    final path = widget.args.path;
+    if (path != null && path.isNotEmpty) return path;
+    final query = Uri.base.queryParameters['clip'];
+    if (query != null && query.isNotEmpty) return query;
+    return null;
+  }
+
+  double get _duration {
+    final value = _player?.value.duration.inMilliseconds ?? 0;
+    return value > 0 ? value / 1000 : 1;
+  }
 
   @override
   void didChangeDependencies() {
@@ -55,29 +79,113 @@ class _VideoEditorPageState extends State<VideoEditorPage> {
     if (_seeded) return;
     _seeded = true;
     _language = AppScope.of(context).settings.adLanguage;
+    final clip = _clip;
+    if (clip != null) _openClip(clip);
+  }
+
+  Future<void> _openClip(String path) async {
+    final player = controllerForClip(path);
+    _player = player;
+    try {
+      await player.initialize();
+      await player.setLooping(true);
+      player.addListener(() {
+        if (mounted) setState(() {});
+      });
+      if (mounted) setState(() => _playerReady = true);
+    } on Object {
+      if (mounted) setState(() => _playerReady = false);
+    }
   }
 
   @override
   void dispose() {
     _overlay.dispose();
+    _player?.dispose();
     super.dispose();
+  }
+
+  void _togglePlay() {
+    final player = _player;
+    if (player == null || !_playerReady) return;
+    if (player.value.isPlaying) {
+      player.pause();
+    } else {
+      final start = _start * _duration;
+      if (player.value.position.inMilliseconds / 1000 < start) {
+        player.seekTo(Duration(milliseconds: (start * 1000).round()));
+      }
+      player.play();
+      player.setPlaybackSpeed(_speed);
+      player.setVolume(_muted ? 0 : _volume);
+    }
+  }
+
+  void _applyPlan(VideoEditPlan plan) {
+    if (plan.hook.isNotEmpty) _hook = plan.hook;
+    _speed = plan.speed;
+    _filter = plan.filter;
+    _aspect = plan.aspect;
+    _rotation = plan.rotation;
+    final duration = _duration;
+    if (plan.trimEnd > plan.trimStart) {
+      _start = (plan.trimStart / duration).clamp(0, 0.8);
+      _end = (plan.trimEnd / duration).clamp(0.2, 1);
+    }
+    final caption = plan.captions.isEmpty ? plan.hook : plan.captions.first.text;
+    if (caption.isNotEmpty && _overlay.text.trim().isEmpty) {
+      _overlay.text = caption;
+      _position = plan.captions.isEmpty ? 'top' : plan.captions.first.position;
+    }
+    _player?.setPlaybackSpeed(_speed);
   }
 
   Future<void> _run(String mode, int cost) async {
     final services = AppScope.of(context);
+    final copy = Copy.of(context);
+    final clip = _clip;
+    if (clip == null) {
+      _snack(copy.videoNoFile);
+      return;
+    }
     if (!services.credits.canAfford(cost)) {
       await showOutOfCreditsDialog(context);
       return;
     }
     setState(() => _busy = true);
     try {
-      final ad = await services.ads.videoEdit(
-        mode: mode,
-        language: _language,
-        tone: services.settings.defaultTone,
-        platform: 'tiktok',
-        plan: services.credits.plan,
-        hint: _overlay.text.trim(),
+      if (mode == 'ai') {
+        final frames = await extractClipFrames(clip);
+        final result = await services.ads.videoEdit(
+          mode: mode,
+          language: _language,
+          tone: services.settings.defaultTone,
+          platform: 'tiktok',
+          plan: services.credits.plan,
+          hint: _overlay.text.trim(),
+          duration: _duration,
+          frames: frames,
+        );
+        _applyPlan(result.plan);
+        _ad = result.ad;
+        if (_overlay.text.trim().isEmpty) _overlay.text = result.ad.description;
+      }
+      final exported = await exportEditedClip(
+        VideoExportRequest(
+          src: clip,
+          start: _start * _duration,
+          end: _end * _duration,
+          speed: _speed,
+          muted: _muted,
+          volume: _volume,
+          filter: _filter,
+          aspect: _aspect,
+          rotation: _rotation,
+          text: _overlay.text.trim(),
+          textPosition: _position,
+          hook: _hook ?? '',
+          watermark: services.credits.plan == PlanTier.free,
+        ),
       );
       final charged = await services.credits.consume(cost);
       if (!charged) {
@@ -88,42 +196,48 @@ class _VideoEditorPageState extends State<VideoEditorPage> {
         mode == 'ai' ? 'videoAi' : 'videoManual',
         cost,
       );
-      final hook = _hook;
-      final saved = (hook == null || hook.isEmpty || ad.description.startsWith(hook))
-          ? ad
-          : GeneratedAd(
-              title: ad.title,
-              description: '$hook\n${ad.description}',
-              hashtags: ad.hashtags,
-              suggestedPrice: ad.suggestedPrice,
-              bestTime: ad.bestTime,
-              source: ad.source,
-            );
+      final ad = _ad ??
+          GeneratedAd(
+            title: _hook ?? copy.videoManualTitle,
+            description: _overlay.text.trim().isEmpty
+                ? (_hook ?? copy.videoManualTitle)
+                : _overlay.text.trim(),
+            hashtags: const [],
+          );
       await services.history.add(
         platform: 'tiktok',
         tone: services.settings.defaultTone,
-        ad: saved,
+        ad: ad,
         kind: 'video',
       );
+      await deliverClip(exported);
       if (!mounted) return;
       setState(() {
-        _ad = saved;
+        _ad = ad;
         _saved = true;
-        if (_overlay.text.trim().isEmpty) _overlay.text = ad.description;
       });
+      return;
     } on ApiException catch (e) {
       if (e.statusCode == 402 && mounted) {
         await showOutOfCreditsDialog(context);
         return;
       }
+      if (mounted) _snack(copy.videoAiFailed);
+      return;
+    } on Object {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(e.message)));
+        _snack(mode == 'ai' ? copy.videoAiFailed : copy.videoExportFailed);
       }
+      return;
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  void _snack(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -236,10 +350,16 @@ class _VideoEditorPageState extends State<VideoEditorPage> {
                 caption: _ad?.description ?? _overlay.text,
                 color: _color,
                 position: _position,
-                hasFile: widget.args.path != null,
+                hasFile: _clip != null,
                 hook: _hook,
                 showWatermark:
                     AppScope.of(context).credits.plan == PlanTier.free,
+                player: _player,
+                ready: _playerReady,
+                aspect: _aspect,
+                filter: _filter,
+                rotation: _rotation,
+                onPlay: _togglePlay,
               ),
               if (AppScope.of(context).credits.plan == PlanTier.free) ...[
                 const SizedBox(height: 6),
@@ -267,8 +387,14 @@ class _VideoEditorPageState extends State<VideoEditorPage> {
                 ],
               ),
               if (_mode == _Mode.manual) ...[
-                const SizedBox(height: 16),
-                SectionTitle(copy.videoPlayback),
+                const SizedBox(height: 12),
+                _Toolbar(
+                  selected: _tool,
+                  onSelect: (tool) => setState(() => _tool = tool),
+                ),
+                const SizedBox(height: 12),
+                if (_tool == 'trim') ...[
+                SectionTitle(copy.videoTrim),
                 Text(copy.videoStart),
                 Slider(
                   value: _start,
@@ -290,7 +416,7 @@ class _VideoEditorPageState extends State<VideoEditorPage> {
                     if (_end <= _start) _start = (_end - 0.1).clamp(0, 0.8);
                   }),
                 ),
-                const SizedBox(height: 8),
+                ] else if (_tool == 'speed') ...[
                 Text(copy.videoSpeed),
                 const SizedBox(height: 8),
                 Wrap(
@@ -300,23 +426,76 @@ class _VideoEditorPageState extends State<VideoEditorPage> {
                       ChoiceTag(
                         label: '${speed}x',
                         selected: _speed == speed,
-                        onTap: () => setState(() => _speed = speed),
+                        onTap: () {
+                          setState(() => _speed = speed);
+                          _player?.setPlaybackSpeed(speed);
+                        },
                       ),
                   ],
                 ),
-                const SizedBox(height: 8),
+                ] else if (_tool == 'audio') ...[
                 OutlineBox(
                   child: Row(
                     children: [
                       Expanded(child: Text(copy.videoMute)),
                       Switch(
                         value: _muted,
-                        onChanged: (v) => setState(() => _muted = v),
+                        onChanged: (v) {
+                          setState(() => _muted = v);
+                          _player?.setVolume(v ? 0 : _volume);
+                        },
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 16),
+                Text(copy.videoVolume),
+                Slider(
+                  value: _volume,
+                  activeColor: AppColors.gold,
+                  onChanged: (v) {
+                    setState(() => _volume = v);
+                    if (!_muted) _player?.setVolume(v);
+                  },
+                ),
+                ] else if (_tool == 'filter') ...[
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final filter in ['none', 'warm', 'cool', 'mono', 'bright'])
+                      ChoiceTag(
+                        label: filter,
+                        selected: _filter == filter,
+                        onTap: () => setState(() => _filter = filter),
+                      ),
+                  ],
+                ),
+                ] else if (_tool == 'aspect') ...[
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    for (final aspect in ['9:16', '1:1', '16:9'])
+                      ChoiceTag(
+                        key: ValueKey('aspect-$aspect'),
+                        label: aspect,
+                        selected: _aspect == aspect,
+                        onTap: () => setState(() => _aspect = aspect),
+                      ),
+                  ],
+                ),
+                ] else if (_tool == 'rotate') ...[
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    for (final turn in [0, 90, 180, 270])
+                      ChoiceTag(
+                        label: '$turn°',
+                        selected: _rotation == turn,
+                        onTap: () => setState(() => _rotation = turn),
+                      ),
+                  ],
+                ),
+                ] else ...[
                 SectionTitle(copy.videoText),
                 TextField(
                   controller: _overlay,
@@ -382,6 +561,7 @@ class _VideoEditorPageState extends State<VideoEditorPage> {
                       ),
                   ],
                 ),
+              ],
               ],
               if (_ad != null) ...[
                 const SizedBox(height: 16),
@@ -464,6 +644,65 @@ class _Choice extends StatelessWidget {
   }
 }
 
+class _Toolbar extends StatelessWidget {
+  const _Toolbar({required this.selected, required this.onSelect});
+
+  final String selected;
+  final ValueChanged<String> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final copy = Copy.of(context);
+    final tools = <(String, IconData, String)>[
+      ('trim', Icons.content_cut, copy.videoTrim),
+      ('text', Icons.title, copy.videoText),
+      ('speed', Icons.speed, copy.videoSpeed),
+      ('audio', Icons.volume_up_rounded, copy.videoMute),
+      ('filter', Icons.filter, copy.pick('فلاتر', 'Filters')),
+      ('aspect', Icons.aspect_ratio, copy.pick('مقاس', 'Size')),
+      ('rotate', Icons.rotate_right, copy.pick('تدوير', 'Rotate')),
+    ];
+    return SizedBox(
+      key: const ValueKey('video-toolbar'),
+      height: 74,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: tools.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
+        itemBuilder: (context, index) {
+          final (id, icon, label) = tools[index];
+          final on = id == selected;
+          return InkWell(
+            key: ValueKey('tool-$id'),
+            onTap: () => onSelect(id),
+            child: Container(
+              width: 68,
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              decoration: BoxDecoration(
+                color: on ? AppColors.gold : AppColors.white,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: AppColors.gold, width: 2),
+              ),
+              child: Column(
+                children: [
+                  Icon(icon, color: AppColors.navy, size: 22),
+                  const SizedBox(height: 4),
+                  Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
 class _Preview extends StatelessWidget {
   const _Preview({
     required this.caption,
@@ -472,6 +711,12 @@ class _Preview extends StatelessWidget {
     required this.hasFile,
     required this.hook,
     required this.showWatermark,
+    required this.player,
+    required this.ready,
+    required this.aspect,
+    required this.filter,
+    required this.rotation,
+    required this.onPlay,
   });
 
   final String caption;
@@ -480,6 +725,12 @@ class _Preview extends StatelessWidget {
   final bool hasFile;
   final String? hook;
   final bool showWatermark;
+  final VideoPlayerController? player;
+  final bool ready;
+  final String aspect;
+  final String filter;
+  final int rotation;
+  final VoidCallback onPlay;
 
   @override
   Widget build(BuildContext context) {
@@ -488,23 +739,66 @@ class _Preview extends StatelessWidget {
       'middle' => Alignment.center,
       _ => Alignment.bottomCenter,
     };
+    final ratio = switch (aspect) {
+      '1:1' => 1.0,
+      '16:9' => 16 / 9,
+      _ => 9 / 14,
+    };
     return AspectRatio(
-      aspectRatio: 9 / 14,
+      aspectRatio: ratio,
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: AppColors.navy,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: AppColors.gold, width: 3),
         ),
-        child: Stack(
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(17),
+          child: Stack(
           children: [
-            Center(
-              child: Icon(
-                hasFile ? Icons.play_circle_outline : Icons.movie_outlined,
-                color: AppColors.gold,
-                size: 56,
+            if (ready && player != null)
+              Positioned.fill(
+                child: ColorFiltered(
+                  colorFilter: _filterFor(filter),
+                  child: Transform.rotate(
+                    angle: rotation * 3.1415926535 / 180,
+                    child: FittedBox(
+                      fit: BoxFit.cover,
+                      child: SizedBox(
+                        width: player!.value.size.width,
+                        height: player!.value.size.height,
+                        child: VideoPlayer(player!),
+                      ),
+                    ),
+                  ),
+                ),
+              )
+            else
+              Center(
+                child: Icon(
+                  hasFile ? Icons.play_circle_outline : Icons.movie_outlined,
+                  color: AppColors.gold,
+                  size: 56,
+                ),
               ),
-            ),
+            if (ready)
+              Positioned.fill(
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: onPlay,
+                    child: Center(
+                      child: Icon(
+                        player!.value.isPlaying
+                            ? Icons.pause_circle_filled
+                            : Icons.play_circle_fill,
+                        color: AppColors.gold.withValues(alpha: 0.9),
+                        size: 56,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             if (hook != null && hook!.isNotEmpty)
               Align(
                 alignment: Alignment.topCenter,
@@ -546,8 +840,45 @@ class _Preview extends StatelessWidget {
                 ),
               ),
           ],
+          ),
         ),
       ),
     );
   }
+}
+
+ColorFilter _filterFor(String name) {
+  const identity = ColorFilter.matrix(<double>[
+    1, 0, 0, 0, 0,
+    0, 1, 0, 0, 0,
+    0, 0, 1, 0, 0,
+    0, 0, 0, 1, 0,
+  ]);
+  return switch (name) {
+    'warm' => const ColorFilter.matrix(<double>[
+      1.15, 0, 0, 0, 8,
+      0, 1.02, 0, 0, 0,
+      0, 0, 0.85, 0, 0,
+      0, 0, 0, 1, 0,
+    ]),
+    'cool' => const ColorFilter.matrix(<double>[
+      0.9, 0, 0, 0, 0,
+      0, 1, 0, 0, 0,
+      0, 0, 1.15, 0, 8,
+      0, 0, 0, 1, 0,
+    ]),
+    'mono' => const ColorFilter.matrix(<double>[
+      0.33, 0.33, 0.33, 0, 0,
+      0.33, 0.33, 0.33, 0, 0,
+      0.33, 0.33, 0.33, 0, 0,
+      0, 0, 0, 1, 0,
+    ]),
+    'bright' => const ColorFilter.matrix(<double>[
+      1.15, 0, 0, 0, 12,
+      0, 1.15, 0, 0, 12,
+      0, 0, 1.15, 0, 12,
+      0, 0, 0, 1, 0,
+    ]),
+    _ => identity,
+  };
 }

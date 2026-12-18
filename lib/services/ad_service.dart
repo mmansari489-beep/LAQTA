@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:laqta/core/l10n/app_strings.dart';
 import 'package:laqta/features/plans/plan_tier.dart';
 import 'package:laqta/features/snap_post/models/generated_ad.dart';
+import 'package:laqta/features/video_captions/video_edit_plan.dart';
 import 'package:laqta/services/api_client.dart';
 
 enum EditInstruction {
@@ -88,14 +89,16 @@ class AdService {
     return ad;
   }
 
-  /// Video edit. `mode` is `ai` (10 pts on the server) or `manual` (5 pts).
-  Future<GeneratedAd> videoEdit({
+  /// AI video edit. Points are charged by the caller only after a successful export.
+  Future<({GeneratedAd ad, VideoEditPlan plan})> videoEdit({
     required String mode,
     required String language,
     required String tone,
     required String platform,
     required PlanTier plan,
     String? hint,
+    double? duration,
+    List<Uint8List> frames = const [],
   }) async {
     final json = await _client.postJson('/v1/video/edit', {
       'mode': mode,
@@ -103,8 +106,14 @@ class AdService {
       'tone': tone,
       'platform': platform,
       'plan': plan.id,
+      if (duration != null) 'duration': duration,
       if (hint != null && hint.isNotEmpty) 'hint': hint,
+      if (frames.isNotEmpty)
+        'frames': [
+          for (final frame in frames)
+            {'mimeType': 'image/jpeg', 'imageBase64': base64Encode(frame)},
+        ],
     });
-    return _parse(json);
+    return (ad: _parse(json), plan: VideoEditPlan.fromJson(json['edit']));
   }
 }

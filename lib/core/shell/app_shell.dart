@@ -1,4 +1,5 @@
 import 'package:laqta/core/l10n/copy.dart';
+import 'package:laqta/services/app_services.dart';
 import 'package:laqta/core/owner_build.dart';
 import 'package:laqta/core/router/app_routes.dart';
 import 'package:laqta/core/theme/app_colors.dart';
@@ -30,6 +31,18 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   int _index = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final auth = AppScope.of(context).auth;
+      if (!auth.available && auth.needsLogin) {
+        auth.continueAsGuest();
+      }
+    });
+  }
 
   static const _pages = <Widget>[
     HomePage(),
