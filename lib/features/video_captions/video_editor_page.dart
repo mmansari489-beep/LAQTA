@@ -345,6 +345,13 @@ class _VideoEditorPageState extends State<VideoEditorPage> {
                     ),
                 ],
               ),
+              if (_mode == _Mode.manual) ...[
+                const SizedBox(height: 8),
+                _Toolbar(
+                  selected: _tool,
+                  onSelect: (tool) => setState(() => _tool = tool),
+                ),
+              ],
               const SizedBox(height: 12),
               _Preview(
                 caption: _ad?.description ?? _overlay.text,
@@ -387,11 +394,6 @@ class _VideoEditorPageState extends State<VideoEditorPage> {
                 ],
               ),
               if (_mode == _Mode.manual) ...[
-                const SizedBox(height: 12),
-                _Toolbar(
-                  selected: _tool,
-                  onSelect: (tool) => setState(() => _tool = tool),
-                ),
                 const SizedBox(height: 12),
                 if (_tool == 'trim') ...[
                 SectionTitle(copy.videoTrim),
