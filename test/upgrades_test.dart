@@ -84,7 +84,7 @@ void main() {
       reason: find.byType(Text).evaluate().map((e) => (e.widget as Text).data).join(' | '),
     );
     expect(find.text('فرصة اليوم…'), findsOneWidget);
-    expect(find.text('لقطة · LAQTA'), findsOneWidget);
+    expect(find.text('LAQTA'), findsOneWidget);
     expect(CreditCosts.videoAi, 10);
     expect(CreditCosts.videoManual, 5);
   });

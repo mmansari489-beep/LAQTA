@@ -111,7 +111,7 @@ const RESPONSE_SCHEMA = {
 
 export function buildPrompt({ platform, tone, hint, previous, instruction, hasImage, language }) {
   const lines = [
-    'أنت كاتب إعلانات سعودي محترف داخل تطبيق «لقطة» (Laqta) لأصحاب المحلات والبياعين وصنّاع المحتوى.',
+    'أنت كاتب إعلانات سعودي محترف داخل تطبيق «LAQTA» لأصحاب المحلات والبياعين وصنّاع المحتوى.',
     hasImage
       ? 'انظر إلى الصورة المرفقة وحدّد الغرض بدقة (النوع، الماركة إن ظهرت، اللون، الحالة الظاهرة). لا تخترع مواصفات أو ماركات غير ظاهرة، وإذا غير متأكد قل «حسب الصورة».'
       : 'ما فيه صورة؛ اعتمد على التفاصيل النصية فقط.',
@@ -134,7 +134,7 @@ export function buildPrompt({ platform, tone, hint, previous, instruction, hasIm
     '- title: عنوان قصير جذّاب (حتى ٧٠ حرفًا)، يسمّي الغرض بوضوح.',
     '- description: نص الإعلان الجاهز للنشر على المنصة المحددة، بلهجة النبرة المطلوبة.',
     '- إذا الماركة أو الموديل ظاهرين بوضوح (شعار، شاشة، كتابة) اذكرهم. إذا مو متأكد من الموديل بالضبط قل «الموديل حسب الصورة»، ولا تختصر إلى وصف عام مثل «جوال ذكي» إذا ظاهر إنه آيفون أو سامسونج.',
-    '- لا تخترع مدينة أو محل أو اسم تطبيق. الهاشتاقات عن الغرض نفسه فقط، إملاء صحيح، بدون «لقطة» وبدون مواقع ما ظهرت بالصورة.',
+    '- لا تخترع مدينة أو محل أو اسم تطبيق. الهاشتاقات عن الغرض نفسه فقط، إملاء صحيح، بدون «LAQTA» وبدون مواقع ما ظهرت بالصورة.',
     '- صف الحالة بصدق: مستعمل أو صدى أو فاضي أو ملبوس إذا هذا الظاهر. لا تقل «جديد» إلا إذا الشكل يوحي بذلك.',
     '- للتوصيل استخدم «يد بيد» أو «التوصيل على المشتري». لا تكتب «على حساب الباب».',
     '- hashtags: من ٤ إلى ٨ كلمات بدون علامة #، ومناسبة للمنصة (استخدم _ بدل المسافة).',
@@ -199,19 +199,72 @@ export function demoAd({ platform, tone, plan, previous, instruction, language }
   return { ...ad, platform, source: 'demo', plan: plan || 'free', model: null };
 }
 
-export function demoVideo({ language, mode, platform }) {
+const HEBREW_TO_ARABIC = {
+  א: 'ا', ב: 'ب', ג: 'ج', ד: 'د', ה: 'ه', ו: 'و', ז: 'ز', ח: 'ح', ט: 'ط',
+  י: 'ي', כ: 'ك', ך: 'ك', ל: 'ل', מ: 'م', ם: 'م', נ: 'ن', ן: 'ن', ס: 'س',
+  ע: 'ع', פ: 'ف', ף: 'ف', צ: 'ص', ץ: 'ص', ק: 'ك', ר: 'ر', ש: 'س', ת: 'ت',
+};
+
+/** Arabic copy must not keep Hebrew or other foreign alphabets. */
+export function cleanScript(text, language = 'ar') {
+  let out = String(text ?? '');
+  if (language !== 'ar') return out.trim();
+  out = out.replace(/[\u0590-\u05FF]/g, (ch) => HEBREW_TO_ARABIC[ch] || '');
+  out = out.replace(/[\u0400-\u04FF\u0370-\u03FF\u4E00-\u9FFF\u3040-\u30FF\uAC00-\uD7AF]/g, '');
+  return out.replace(/[ \t]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+export function cleanAd(ad, language = 'ar') {
+  return {
+    ...ad,
+    title: cleanScript(ad.title, language),
+    description: cleanScript(ad.description, language),
+    hashtags: (ad.hashtags || []).map((tag) => cleanScript(tag, language)).filter(Boolean),
+    best_time: cleanScript(ad.best_time, language),
+  };
+}
+
+export function demoVideo({ language, mode, platform, duration }) {
   const english = language === 'en';
+  const end = Math.max(6, Number(duration) || 8);
   return {
     title: english ? 'Clean product, ready to post' : 'منتج نظيف وجاهز للنشر',
     description: english
       ? 'Voiceover: This one is clean and lightly used. On-screen text: For sale today — message me.'
       : 'تعليق صوتي: هذا نظيف واستخدامه خفيف. الكتابة على الفيديو: للبيع اليوم، راسلني.',
-    hashtags: english ? ['ForSale', 'Laqta'] : ['للبيع', 'لقطة'],
+    hashtags: english ? ['ForSale', 'LAQTA'] : ['للبيع', 'LAQTA'],
     suggested_price: 180,
     best_time: english ? 'Today 6–9 pm' : 'اليوم 6–9 مساءً',
     platform: platform || 'tiktok',
     source: 'demo',
     mode,
+    edit: {
+      hook: english ? "Today's deal…" : 'فرصة اليوم…',
+      captions: [
+        {
+          text: english ? "Today's deal…" : 'فرصة اليوم…',
+          start: 0,
+          end: 3,
+          position: 'top',
+          size: 28,
+          color: 'gold',
+        },
+        {
+          text: english ? 'Message me to buy' : 'راسلني للشراء',
+          start: 3,
+          end,
+          position: 'bottom',
+          size: 24,
+          color: 'white',
+        },
+      ],
+      trimStart: 0,
+      trimEnd: 0,
+      speed: 1,
+      filter: 'warm',
+      aspect: '9:16',
+      rotation: 0,
+    },
   };
 }
 
@@ -266,6 +319,18 @@ export function validateVideo(body) {
   const platform = PLATFORMS.includes(body.platform) ? body.platform : 'tiktok';
   const plan = PLANS.includes(body.plan) ? body.plan : 'free';
   const hint = body.hint ? String(body.hint).slice(0, 500) : '';
+  const duration = Math.min(600, Math.max(0, Number(body?.duration) || 0));
+  const frames = [];
+  if (Array.isArray(body?.frames)) {
+    for (const frame of body.frames.slice(0, 4)) {
+      const data = String(frame?.imageBase64 || '').replace(/^data:[^,]+,/, '');
+      if (!data || data.length > 400_000) continue;
+      const mimeType = ['image/jpeg', 'image/png', 'image/webp'].includes(frame?.mimeType)
+        ? frame.mimeType
+        : 'image/jpeg';
+      frames.push({ imageBase64: data, mimeType });
+    }
+  }
   return {
     value: {
       mode,
@@ -274,9 +339,37 @@ export function validateVideo(body) {
       platform,
       plan,
       hint,
+      duration,
+      frames,
       action: mode === 'ai' ? 'videoAi' : 'videoManual',
     },
   };
+}
+
+export function buildVideoPrompt(input) {
+  const n = input.frames?.length || 0;
+  const lines = [
+    'أنت مخرج إعلانات في تطبيق «LAQTA».',
+    n
+      ? `معك ${n} لقطات من فيديو المنتج بالترتيب. صف الشيء الظاهر: اسمه أو نوعه، لونه، وحالته الظاهرة. لا تخترع ماركة غير ظاهرة، ولا تكتب عنواناً عاماً مثل «إعلان سريع».`
+      : 'ما وصلت لقطات. اكتب إعلاناً قصيراً بدون اختراع تفاصيل المنتج.',
+    `مدة المقطع تقريباً ${input.duration || 0} ثانية.`,
+    `المنصة — ${PLATFORM_GUIDE[input.platform] || PLATFORM_GUIDE.tiktok}`,
+    `النبرة — ${TONE_GUIDE[input.tone] || TONE_GUIDE.saudi}`,
+    input.language === 'en'
+      ? 'اكتب كل النصوص بالإنجليزية.'
+      : 'اكتب بالعربية فقط. ممنوع الحروف العبرية (مثل ק ו י). اكتب «تيك توك» بالكاف العربية.',
+    input.hint ? `ملاحظة: ${input.hint}` : '',
+    'أرجع JSON فيه title و description و hashtags و suggested_price و best_time و edit:',
+    'edit.hook جملة افتتاحية قصيرة. edit.captions من 2 إلى 4 كتابات: text, start, end بالثواني, position من top|middle|bottom, size, color من gold|white|navy.',
+    'edit.filter من none|warm|cool|mono|bright. edit.aspect من 9:16|1:1|16:9. edit.speed من 0.5|1|1.5|2. edit.rotation من 0|90|180|270. edit.trimStart و edit.trimEnd بالثواني.',
+  ];
+  return lines.filter(Boolean).join('\n');
+}
+
+function isHighDemand(err) {
+  const msg = String(err?.message || '');
+  return err?.status === 429 || /gemini_http_503|gemini_http_429|high demand|unavailable|overloaded/i.test(msg);
 }
 
 function redactSecrets(text, apiKey = '') {

@@ -1,8 +1,8 @@
 /// In-app copy in Saudi dialect. Keep Gemini prompts and UI strings here
 /// so the first release stays consistent and RTL-first.
 abstract final class AppStrings {
-  static const appName = 'لقطة';
-  static const appNameEn = 'Laqta';
+  static const appName = 'LAQTA';
+  static const appNameEn = 'LAQTA';
   static const tagline = 'Snap & Sell';
 
   static const greet = 'هلا والله';
@@ -70,17 +70,17 @@ abstract final class AppStrings {
   static const inEnglish = 'بالإنجليزي';
   static const copy = 'انسخ';
   static const share = 'شارك';
-  static const publishInLaqta = 'انشر في لقطة';
+  static const publishInLaqta = 'انشر في LAQTA';
   static const copied = 'تم النسخ';
   static const shareSoon = 'المشاركة المباشرة تجي بعد ما نربط المنصات';
-  static const publishSoon = 'قسم الإعلانات داخل لقطة في المرحلة ٤';
+  static const publishSoon = 'قسم الإعلانات داخل LAQTA في المرحلة ٤';
 
   static const editorTitle = 'محرر الفيديو';
   static const captionsUnder = 'كتابة تحت الفيديو';
   static const captionStyle = 'شكل الكتابة';
   static const styleClassic = 'كلاسيك';
   static const styleBox = 'صندوق';
-  static const styleLaqta = 'لقطة';
+  static const styleLaqta = 'LAQTA';
   static const cutSilence = 'قص السكتات والتأتأة';
   static const cutSilenceHint = 'يحذف الوقفات تلقائيًا';
   static const watermark = 'الشعار ورقم التواصل';
@@ -115,18 +115,18 @@ abstract final class AppStrings {
 
   static const freeFeatures = [
     '15 نقطة في الشهر',
-    'علامة «لقطة» صغيرة على الإعلان',
+    'علامة LAQTA صغيرة على الإعلان',
     'كتابة الإعلان لكل المنصات',
   ];
   static const proFeatures = [
     '120 نقطة في الشهر',
-    'بدون علامة لقطة',
+    'بدون علامة LAQTA',
     'ذكاء أقوى وهاشتاقات جاهزة',
     'اسم المحل ورقم التواصل تلقائي',
   ];
   static const premiumFeatures = [
     '350 نقطة في الشهر',
-    'بدون علامة لقطة',
+    'بدون علامة LAQTA',
     'ذكاء أقوى وهاشتاقات جاهزة',
     'اسم المحل ورقم التواصل تلقائي',
     'كلام بالعربي والأجنبي',
@@ -159,7 +159,7 @@ abstract final class AppStrings {
   static const marketTitle = 'السوق';
   static const marketSoonTitle = 'السوق يجي قريب';
   static const marketSoonBody =
-      'في المرحلة ٤ يصير لقطة مكان للإعلانات: تصوّر غرضك وينزل هنا، والمشترين يتصفحون ويتواصلون معك.';
+      'في المرحلة ٤ يصير LAQTA مكان للإعلانات: تصوّر غرضك وينزل هنا، والمشترين يتصفحون ويتواصلون معك.';
 
   static const toolsTitle = 'أدوات';
   static const comingPhase3 = 'هذي الميزة في المرحلة ٣';

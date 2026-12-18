@@ -130,13 +130,13 @@ class Copy {
   );
   String get privacyTitle => pick('سياسة الخصوصية', 'Privacy policy');
   String get privacyBody => pick(
-    'الصور وبيانات المحل تروح لسيرفر لقطة عشان نكتب الإعلان، والمفتاح ما ينحط في التطبيق. تقدر تحذف حسابك وبياناتك من إعدادات الحساب.',
-    'Photos and store details go to the Laqta server so we can write the ad. The AI key never lives in the app. You can delete your account and data from Account settings.',
+    'الصور وبيانات المحل تروح لسيرفر LAQTA عشان نكتب الإعلان، والمفتاح ما ينحط في التطبيق. تقدر تحذف حسابك وبياناتك من إعدادات الحساب.',
+    'Photos and store details go to the LAQTA server so we can write the ad. The AI key never lives in the app. You can delete your account and data from Account settings.',
   );
   String get termsTitle => pick('شروط الاستخدام', 'Terms of use');
   String get termsBody => pick(
-    'لقطة يكتب لك إعلان جاهز وتنسخه أو تشاركه. النقاط ما لها قيمة نقدية. بعض الأدوات تنضاف تدريجيًا.',
-    'Laqta writes a ready ad that you copy or share. Points have no cash value. Some tools arrive in later updates.',
+    'LAQTA يكتب لك إعلان جاهز وتنسخه أو تشاركه. النقاط ما لها قيمة نقدية. بعض الأدوات تنضاف تدريجيًا.',
+    'LAQTA writes a ready ad that you copy or share. Points have no cash value. Some tools arrive in later updates.',
   );
   String get openSettings => pick('الإعدادات', 'Settings');
 
@@ -179,14 +179,14 @@ class Copy {
   List<String> get freeFeatures => english
       ? const [
           '15 points a month',
-          'A small Laqta watermark on the ad',
+          'A small LAQTA watermark on the ad',
           'Ad copy for every platform',
         ]
       : AppStrings.freeFeatures;
   List<String> get proFeatures => english
       ? const [
           '120 points a month',
-          'No Laqta watermark',
+          'No LAQTA watermark',
           'Stronger AI and ready hashtags',
           'Store name and phone added automatically',
         ]
@@ -194,7 +194,7 @@ class Copy {
   List<String> get premiumFeatures => english
       ? const [
           '350 points a month',
-          'No Laqta watermark',
+          'No LAQTA watermark',
           'Stronger AI and ready hashtags',
           'Store name and phone added automatically',
           'Arabic and foreign speech',

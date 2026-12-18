@@ -216,14 +216,6 @@ class _HomeTopBar extends StatelessWidget {
                 fontSize: 26,
                 height: 1.1,
                 color: AppColors.gold,
-              ),
-            ),
-            Text(
-              'LAQTA',
-              style: TextStyle(
-                fontWeight: FontWeight.w800,
-                fontSize: 11,
-                color: AppColors.mutedOnNavy,
                 letterSpacing: 1,
               ),
             ),

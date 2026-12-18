@@ -17,7 +17,7 @@ class LaqtaWatermark extends StatelessWidget {
         child: const Padding(
           padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           child: Text(
-            'لقطة · LAQTA',
+            'LAQTA',
             style: TextStyle(
               color: AppColors.gold,
               fontWeight: FontWeight.w800,
