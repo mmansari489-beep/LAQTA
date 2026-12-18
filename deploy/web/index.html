@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <!--
+    If you are serving your web app in a path other than the root, change the
+    href value below to reflect the base path you are serving from.
+
+    The path provided below has to start and end with a slash "/" in order for
+    it to work correctly.
+
+    For more details:
+    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
+
+    This is a placeholder for base href that will be replaced by the value of
+    the `--base-href` argument provided to `flutter build`.
+  -->
+  <base href="/">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="LAQTA — صوّر وانشر">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="LAQTA">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>LAQTA</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    html, body { margin: 0; background: #0C234F; }
+    #laqta-boot {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      background: #0C234F;
+      color: #F7BF2C;
+      font-family: Tahoma, "Noto Naskh Arabic", "Segoe UI", sans-serif;
+      transition: opacity 500ms ease;
+    }
+    #laqta-boot.is-done { opacity: 0; pointer-events: none; }
+    .laqta-logo { position: relative; width: 168px; height: 168px; }
+    .laqta-logo img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .laqta-frame { animation: laqta-spin 7s linear infinite; }
+    .laqta-mark { animation: laqta-pulse 2.2s ease-in-out infinite; }
+    #laqta-boot p {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+    @keyframes laqta-spin { to { transform: rotate(360deg); } }
+    @keyframes laqta-pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .laqta-frame, .laqta-mark { animation: none; }
+      #laqta-boot { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="laqta-boot" lang="ar" dir="rtl" role="status" aria-live="polite">
+    <div class="laqta-logo">
+      <img class="laqta-plate" src="icons/laqta-plate.png" alt="">
+      <img class="laqta-frame" src="icons/laqta-frame.png" alt="">
+      <img class="laqta-mark" src="icons/laqta-mark.png" alt="">
+    </div>
+    <p>جاري فتح LAQTA…</p>
+  </div>
+  <script>
+    (function () {
+      var boot = document.getElementById('laqta-boot');
+      function hideBoot() {
+        if (!boot || boot.dataset.done) return;
+        boot.dataset.done = '1';
+        var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduced) {
+          boot.remove();
+          return;
+        }
+        boot.style.pointerEvents = 'none';
+        var fade = boot.animate(
+          [{ opacity: 1 }, { opacity: 0 }],
+          { duration: 520, easing: 'ease', fill: 'forwards' },
+        );
+        var drop = function () {
+          if (boot.parentNode) boot.parentNode.removeChild(boot);
+        };
+        fade.onfinish = drop;
+        setTimeout(drop, 700);
+      }
+      window.addEventListener('flutter-first-frame', hideBoot);
+
+      if (!('serviceWorker' in navigator)) return;
+      var orig = navigator.serviceWorker.register.bind(navigator.serviceWorker);
+      navigator.serviceWorker.register = function (scriptURL, options) {
+        var url = String(scriptURL);
+        if (url.indexOf('flutter_service_worker') !== -1) {
+          return orig('laqta-shell-sw.js', { scope: './' });
+        }
+        return orig(scriptURL, options);
+      };
+      orig('laqta-shell-sw.js', { scope: './' }).catch(function () {});
+      navigator.serviceWorker.getRegistrations().then(function (regs) {
+        regs.forEach(function (reg) {
+          var worker = reg.active || reg.waiting || reg.installing;
+          var url = worker ? worker.scriptURL : '';
+          if (url.indexOf('flutter_service_worker') !== -1) reg.unregister();
+        });
+      }).catch(function () {});
+    })();
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

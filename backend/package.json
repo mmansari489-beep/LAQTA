@@ -1,0 +1,12 @@
+{
+  "name": "laqta-backend",
+  "private": true,
+  "version": "0.2.0",
+  "description": "Laqta Gemini proxy — the API key stays on the server.",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test"
+  }
+}
