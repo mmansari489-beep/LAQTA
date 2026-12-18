@@ -46,33 +46,42 @@ abstract final class AppRouter {
       default:
         page = const AppShell();
     }
-    return LaqtaRoute<void>(settings: settings, builder: (_) => page);
+    return LaqtaRoute<void>(
+      settings: settings,
+      intoHome: page is AppShell,
+      builder: (_) => page,
+    );
   }
 }
 
-/// Smooth route: a short fade with a small slide from the start edge.
+/// Smooth route. Opening the home shell is a short fade so onboarding
+/// dissolves into the page instead of cutting. Other routes keep a small slide.
 class LaqtaRoute<T> extends PageRouteBuilder<T> {
-  LaqtaRoute({required super.settings, required WidgetBuilder builder})
-    : super(
-        transitionDuration: const Duration(milliseconds: 280),
-        reverseTransitionDuration: const Duration(milliseconds: 220),
-        pageBuilder: (context, _, _) => builder(context),
-        transitionsBuilder: (context, animation, secondary, child) {
-          final curved = CurvedAnimation(
-            parent: animation,
-            curve: Curves.easeOutCubic,
-            reverseCurve: Curves.easeInCubic,
-          );
-          return FadeTransition(
-            opacity: curved,
-            child: SlideTransition(
-              position: Tween<Offset>(
-                begin: const Offset(-0.04, 0),
-                end: Offset.zero,
-              ).animate(curved),
-              child: child,
-            ),
-          );
-        },
-      );
+  LaqtaRoute({
+    required super.settings,
+    required WidgetBuilder builder,
+    bool intoHome = false,
+  }) : super(
+         transitionDuration: Duration(milliseconds: intoHome ? 520 : 280),
+         reverseTransitionDuration: const Duration(milliseconds: 220),
+         pageBuilder: (context, _, _) => builder(context),
+         transitionsBuilder: (context, animation, secondary, child) {
+           if (MediaQuery.disableAnimationsOf(context)) return child;
+           final curved = CurvedAnimation(
+             parent: animation,
+             curve: Curves.easeOutCubic,
+             reverseCurve: Curves.easeInCubic,
+           );
+           return FadeTransition(
+             opacity: curved,
+             child: SlideTransition(
+               position: Tween<Offset>(
+                 begin: intoHome ? const Offset(0, 0.02) : const Offset(-0.04, 0),
+                 end: Offset.zero,
+               ).animate(curved),
+               child: child,
+             ),
+           );
+         },
+       );
 }

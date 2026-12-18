@@ -78,7 +78,17 @@ function legalFile(pathname) {
 
 function sendFile(res, file) {
   const type = types[extname(file).toLowerCase()] || 'application/octet-stream';
-  res.writeHead(200, { 'content-type': type });
+  const base = file.slice(file.lastIndexOf('/') + 1);
+  const headers = { 'content-type': type };
+  // The shell must revalidate so a new deploy replaces the cached loading screen.
+  if (
+    base === 'index.html' ||
+    base === 'laqta-shell-sw.js' ||
+    base.startsWith('laqta-')
+  ) {
+    headers['cache-control'] = 'no-cache';
+  }
+  res.writeHead(200, headers);
   createReadStream(file).pipe(res);
 }
 

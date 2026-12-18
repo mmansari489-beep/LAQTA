@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:laqta/core/l10n/app_strings.dart';
 import 'package:laqta/core/l10n/copy.dart';
 import 'package:laqta/core/l10n/labels.dart';
@@ -26,55 +28,57 @@ class HomePage extends StatelessWidget {
     return ListView(
       padding: EdgeInsets.zero,
       children: [
-        // Navy hero (dominant surface).
-        Container(
-          color: AppColors.navy,
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-          child: SafeArea(
-            bottom: false,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: 10),
-                _HomeTopBar(services: services),
-                const SizedBox(height: 14),
-                Text(
-                  Copy.of(context).greet,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w900,
-                    fontSize: 30,
-                    height: 1.2,
-                    color: AppColors.gold,
+        SoftEntrance(
+          index: 0,
+          child: Container(
+            color: AppColors.navy,
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+            child: SafeArea(
+              bottom: false,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 10),
+                  _HomeTopBar(services: services),
+                  const SizedBox(height: 14),
+                  Text(
+                    Copy.of(context).greet,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w900,
+                      fontSize: 30,
+                      height: 1.2,
+                      color: AppColors.gold,
+                    ),
                   ),
-                ),
-                ListenableBuilder(
-                  listenable: services.profile,
-                  builder: (context, _) {
-                    final p = services.profile.profile;
-                    return Text(
-                      p.hasName
-                          ? '${p.name}، ${Copy.of(context).greetSubtitle}'
-                          : Copy.of(context).greetSubtitle,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 16,
-                        color: AppColors.white,
-                      ),
-                    );
-                  },
-                ),
-                const SizedBox(height: 10),
-                ListenableBuilder(
-                  listenable: services.credits,
-                  builder: (context, _) => UsesPill(
-                    label: creditBalanceText(services.credits.balance),
-                    onTap: () =>
-                        Navigator.of(context).pushNamed(AppRoutes.plans),
+                  ListenableBuilder(
+                    listenable: services.profile,
+                    builder: (context, _) {
+                      final p = services.profile.profile;
+                      return Text(
+                        p.hasName
+                            ? '${p.name}، ${Copy.of(context).greetSubtitle}'
+                            : Copy.of(context).greetSubtitle,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 16,
+                          color: AppColors.white,
+                        ),
+                      );
+                    },
                   ),
-                ),
-                const SizedBox(height: 16),
-                const _SnapHero(),
-              ],
+                  const SizedBox(height: 10),
+                  ListenableBuilder(
+                    listenable: services.credits,
+                    builder: (context, _) => UsesPill(
+                      label: creditBalanceText(services.credits.balance),
+                      onTap: () =>
+                          Navigator.of(context).pushNamed(AppRoutes.plans),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  const _SnapHero(),
+                ],
+              ),
             ),
           ),
         ),
@@ -83,33 +87,111 @@ class HomePage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SectionTitle(Copy.of(context).quickTools),
-              const _QuickTools(),
+              SoftEntrance(
+                index: 1,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SectionTitle(Copy.of(context).quickTools),
+                    const _QuickTools(),
+                  ],
+                ),
+              ),
               const SizedBox(height: 18),
-              ListenableBuilder(
-                listenable: services.history,
-                builder: (context, _) {
-                  final copy = Copy.of(context);
-                  final empty = services.history.items.isEmpty;
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      SectionTitle(
-                        copy.recentPosts,
-                        actionLabel: empty ? null : copy.seeAll,
-                        onAction: empty
-                            ? null
-                            : () => ShellScope.of(context).openTab(1),
-                      ),
-                      _RecentPosts(history: services.history),
-                    ],
-                  );
-                },
+              SoftEntrance(
+                index: 2,
+                child: ListenableBuilder(
+                  listenable: services.history,
+                  builder: (context, _) {
+                    final copy = Copy.of(context);
+                    final empty = services.history.items.isEmpty;
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SectionTitle(
+                          copy.recentPosts,
+                          actionLabel: empty ? null : copy.seeAll,
+                          onAction: empty
+                              ? null
+                              : () => ShellScope.of(context).openTab(1),
+                        ),
+                        _RecentPosts(history: services.history),
+                      ],
+                    );
+                  },
+                ),
               ),
             ],
           ),
         ),
       ],
+    );
+  }
+}
+
+/// One-shot fade and short rise. Sections are staggered, then stay put.
+/// Nothing is wrapped in a pointer blocker, so taps work during the motion.
+class SoftEntrance extends StatefulWidget {
+  const SoftEntrance({super.key, required this.index, required this.child});
+
+  final int index;
+  final Widget child;
+
+  @override
+  State<SoftEntrance> createState() => _SoftEntranceState();
+}
+
+class _SoftEntranceState extends State<SoftEntrance>
+    with SingleTickerProviderStateMixin {
+  static const _step = Duration(milliseconds: 90);
+  static const _length = Duration(milliseconds: 380);
+
+  late final AnimationController _controller;
+  Timer? _timer;
+  var _armed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(vsync: this, duration: _length);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_armed) return;
+    _armed = true;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.value = 1;
+      return;
+    }
+    _timer = Timer(_step * widget.index, () {
+      if (mounted) _controller.forward();
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) {
+        final t = Curves.easeOutCubic.transform(_controller.value);
+        return Opacity(
+          opacity: t,
+          child: Transform.translate(
+            offset: Offset(0, (1 - t) * 12),
+            child: child,
+          ),
+        );
+      },
+      child: widget.child,
     );
   }
 }
