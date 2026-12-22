@@ -11,6 +11,7 @@ class ShopProfile {
     this.city = '',
     this.phone = '',
     this.activity = '',
+    this.tagline = '',
     this.logoBase64,
   });
 
@@ -23,6 +24,9 @@ class ShopProfile {
   /// One of [shopActivities] (or any free text from an older version).
   final String activity;
 
+  /// Optional short line shown with the store on paid plans.
+  final String tagline;
+
   /// Small compressed logo (gallery pick), kept on the device only.
   final String? logoBase64;
 
@@ -31,6 +35,7 @@ class ShopProfile {
       city.trim().isEmpty &&
       phone.trim().isEmpty &&
       activity.trim().isEmpty &&
+      tagline.trim().isEmpty &&
       (logoBase64 ?? '').isEmpty;
 
   bool get hasName => name.trim().isNotEmpty;
@@ -50,6 +55,7 @@ class ShopProfile {
     String? city,
     String? phone,
     String? activity,
+    String? tagline,
     String? logoBase64,
     bool clearLogo = false,
   }) => ShopProfile(
@@ -57,6 +63,7 @@ class ShopProfile {
     city: city ?? this.city,
     phone: phone ?? this.phone,
     activity: activity ?? this.activity,
+    tagline: tagline ?? this.tagline,
     logoBase64: clearLogo ? null : (logoBase64 ?? this.logoBase64),
   );
 
@@ -72,6 +79,7 @@ class ShopProfile {
       if (city.trim().isNotEmpty) 'city': city.trim(),
       if (phone.trim().isNotEmpty) 'phone': phone.trim(),
       if (activity.trim().isNotEmpty) 'activity': activity.trim(),
+      if (tagline.trim().isNotEmpty) 'tagline': tagline.trim(),
     };
     return m.isEmpty ? null : m;
   }
@@ -81,6 +89,7 @@ class ShopProfile {
     'city': city,
     'phone': phone,
     'activity': activity,
+    'tagline': tagline,
     if (logoBase64 != null) 'logo': logoBase64,
   };
 
@@ -89,6 +98,7 @@ class ShopProfile {
     city: (j['city'] as String? ?? '').trim(),
     phone: (j['phone'] as String? ?? '').trim(),
     activity: (j['activity'] as String? ?? '').trim(),
+    tagline: (j['tagline'] as String? ?? '').trim(),
     logoBase64: j['logo'] as String?,
   );
 
@@ -99,10 +109,11 @@ class ShopProfile {
       other.city == city &&
       other.phone == phone &&
       other.activity == activity &&
+      other.tagline == tagline &&
       other.logoBase64 == logoBase64;
 
   @override
-  int get hashCode => Object.hash(name, city, phone, activity, logoBase64);
+  int get hashCode => Object.hash(name, city, phone, activity, tagline, logoBase64);
 }
 
 /// Types of activity offered as chips on the profile form.

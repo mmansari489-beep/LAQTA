@@ -92,9 +92,9 @@ abstract final class AppStrings {
   static const exportSoon = 'التصدير يجي مع المرحلة ٢';
 
   static const plansTitle = 'الباقات';
-  static const plansHeadline = 'رقّي حسابك واشحن نقاطك';
+  static const plansHeadline = 'رقّي باقتك';
   static const plansSub =
-      'المجانية ١٥ نقطة في الشهر، برو ١٢٠، وبريميوم ٣٥٠. الدفع السنوي يوفّر شهرين';
+      'كل باقة لها مقياس استخدام شهري. الدفع السنوي يوفّر شهرين';
   static const free = 'المجانية';
   static const currentPlan = 'خطتك الحالية';
   static const recommended = 'موصى به';
@@ -114,22 +114,22 @@ abstract final class AppStrings {
   static const subscribeSoon = 'الاشتراكات تربط في المرحلة ٤';
 
   static const freeFeatures = [
-    '15 نقطة في الشهر',
+    'استخدام شهري عادي',
     'علامة LAQTA صغيرة على الإعلان',
-    'كتابة الإعلان لكل المنصات',
+    'إعلان صورة وتعديل فيديو يدوي',
   ];
   static const proFeatures = [
-    '120 نقطة في الشهر',
+    'استخدام شهري أكبر',
     'بدون علامة LAQTA',
-    'ذكاء أقوى وهاشتاقات جاهزة',
-    'اسم المحل ورقم التواصل تلقائي',
+    'تعديل فيديو بالذكاء ونموذج أسرع',
+    'خلفيات استوديو وبيانات المتجر',
   ];
   static const premiumFeatures = [
-    '350 نقطة في الشهر',
+    'أعلى استخدام شهري',
     'بدون علامة LAQTA',
-    'ذكاء أقوى وهاشتاقات جاهزة',
-    'اسم المحل ورقم التواصل تلقائي',
-    'كلام بالعربي والأجنبي',
+    'أقوى ذكاء وأولوية في السرعة',
+    'قوالب المجال والاستوديو وبيانات المتجر',
+    'تعديل الفيديو بالذكاء',
   ];
   static const businessFeatures = [
     '3500 نقطة في الشهر',
@@ -144,7 +144,7 @@ abstract final class AppStrings {
   ];
 
   static const topUpTitle = 'شحن رصيد';
-  static const topUpOffer = '50 نقطة = 9 ريال';
+  static const topUpOffer = 'استخدام إضافي = 9 ريال';
   static const topUpHint = 'تزيد على رصيدك الحالي، وما تتأثر ببداية الشهر';
   static const topUpNow = 'اشحن الحين';
   static const costsTitle = 'كل عملية كم نقطة';
@@ -173,9 +173,9 @@ abstract final class AppStrings {
   static const generatingHint = 'نقرأ الصورة ونكتب لك إعلان يشد الناس…';
   static const editing = 'نعدّل لك الإعلان…';
   static const retry = 'حاول مرة ثانية';
-  static const limitTitle = 'خلصت نقاطك';
+  static const limitTitle = 'خلص استخدامك';
   static const limitBody =
-      'رصيدك خلص. رقّي لباقة أكبر أو اشحن رصيد عشان تكمل النشر.';
+      'مقياس الاستخدام وصل للنهاية. شوف الباقات عشان تكمل.';
   static const limitSeePlans = 'شوف الباقات';
   static const limitSeeTopUp = 'شحن رصيد';
   static const limitLater = 'بعدين';
@@ -261,12 +261,12 @@ abstract final class AppStrings {
   static const noPostsTitle = 'ما نزلت أي منشور للحين';
   static const noPostsBody = 'صوّر أول غرض وبنكتب لك الإعلان بثواني.';
   static const noPostsAction = 'جرّب أول لقطة';
-  static const tweakCost = 'كل تعديل سريع يحسب نقطتين من رصيدك.';
+  static const tweakCost = 'كل تعديل سريع ينحسب من مقياس الاستخدام.';
 
   // Login
   static const loginTitle = 'سجّل دخولك';
   static const loginSub =
-      'عشان نحفظ نقاطك وباقتك على حسابك، وترجع لها من أي جوال.';
+      'عشان نحفظ استخدامك وباقتك على حسابك، وترجع لها من أي جوال.';
   static const phoneLabel = 'رقم جوالك';
   static const phoneHint = '5XXXXXXXX';
   static const sendCode = 'أرسل الرمز';
@@ -279,7 +279,7 @@ abstract final class AppStrings {
   static const orDivider = 'أو';
   static const googleSignIn = 'الدخول بحساب قوقل';
   static const tryAsGuest = 'جرّب بدون حساب';
-  static const guestHint = 'نقاطك المجانية تبقى على جوالك، وتقدر تسجّل بعدين.';
+  static const guestHint = 'استخدامك المجاني يبقى على جوالك، وتقدر تسجّل بعدين.';
   static const loginNotReady =
       'تسجيل الدخول بيشتغل أول ما نربط حساب Firebase. جرّب بدون حساب الحين.';
   static const loginCancelled = 'تم إلغاء الدخول';
@@ -289,13 +289,13 @@ abstract final class AppStrings {
   static const errLoginBusy = 'محاولات كثيرة، استنى شوي وجرّب';
   static const errLogin = 'ما قدرنا نسجّل دخولك، جرّب مرة ثانية';
   static const errAuth = 'انتهت جلستك، سجّل دخولك من جديد';
-  static const errNoCredits = 'خلص رصيدك، اشحن أو رقّ باقتك';
+  static const errNoCredits = 'خلص استخدامك، شوف الباقات';
 
   // Account / session
   static const signedInAs = 'داخل باسم';
   static const guestMode = 'أنت داخل كضيف';
   static const guestModeBody =
-      'سجّل دخولك عشان تحفظ نقاطك وتقدر تشترك في الباقات.';
+      'سجّل دخولك عشان تحفظ استخدامك وتقدر تشترك في الباقات.';
   static const signIn = 'سجّل دخولك';
   static const signOut = 'تسجيل الخروج';
   static const signOutDone = 'طلعت من حسابك';
@@ -304,9 +304,9 @@ abstract final class AppStrings {
   static const deleteAccount = 'حذف الحساب';
   static const deleteMyData = 'حذف بياناتي';
   static const deleteAccountBody =
-      'انتبه: الحذف نهائي وما يرجع. بينحذف حسابك ونقاطك واشتراكك عندنا، وسجل منشوراتك، وبيانات محلك.';
+      'انتبه: الحذف نهائي وما يرجع. بينحذف حسابك واستخدامك واشتراكك عندنا، وسجل منشوراتك، وبيانات محلك.';
   static const deleteMyDataBody =
-      'انتبه: الحذف نهائي وما يرجع. بتنحذف نقاطك وسجل منشوراتك وبيانات محلك من جوالك.';
+      'انتبه: الحذف نهائي وما يرجع. بينحذف استخدامك وسجل منشوراتك وبيانات محلك من جوالك.';
   static const deleteSubscriptionNote =
       'لو عندك اشتراك، ألغِه من Google Play، لأن حذف الحساب ما يوقفه لحاله.';
   static const deleteConfirm = 'احذف نهائيًا';
@@ -322,6 +322,6 @@ abstract final class AppStrings {
       'ما قدرنا نتحقق من الدفع الحين، بنعيد المحاولة تلقائياً';
   static const purchaseServerSoon = 'الدفع وصل، وبنفعّله أول ما يجهز الخادم';
   static const subscribeDone = 'تم الاشتراك! استمتع بباقتك';
-  static const topUpDone = 'انضافت ٥٠ نقطة لرصيدك';
+  static const topUpDone = 'انضاف استخدام إضافي';
   static const loginToBuy = 'سجّل دخولك أول عشان نربط الاشتراك بحسابك';
 }

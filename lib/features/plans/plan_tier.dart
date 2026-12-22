@@ -33,6 +33,13 @@ enum PlanTier {
   /// Every launch plan refills once a calendar month, including the free tier.
   CreditReset get reset => CreditReset.monthly;
 
+  bool get removesWatermark => this != PlanTier.free;
+  bool get allowsAiVideo => this != PlanTier.free;
+  bool get allowsStudio => this != PlanTier.free;
+  bool get allowsStoreApply => this != PlanTier.free;
+  bool get allowsNicheTemplates =>
+      this == PlanTier.premium || this == PlanTier.business;
+
   static PlanTier fromId(String? id) {
     for (final t in PlanTier.values) {
       if (t.id == id) return t;

@@ -109,7 +109,15 @@ const RESPONSE_SCHEMA = {
   required: ['title', 'description', 'hashtags', 'best_time'],
 };
 
-export function buildPrompt({ platform, tone, hint, previous, instruction, hasImage, language }) {
+const NICHE_GUIDE = {
+  cars: 'القالب: سيارات. رتّب الوصف: الموديل إن ظهر، الحالة، ثم السعر وطريقة التواصل. لا تخترع ممشى أو سنة غير ظاهرة.',
+  electronics: 'القالب: إلكترونيات وجوالات. رتّب الوصف: الجهاز، الحالة الظاهرة، ثم السعر. لا تخترع سعة أو ضمان.',
+  realestate: 'القالب: عقار. رتّب الوصف: نوع العقار، الموقع إن ظهر، ثم السعر. لا تخترع مساحة غير ظاهرة.',
+  birds: 'القالب: عام أو طيور. إذا الطير ظاهر صف نوعه وحالته الظاهرة. لا تخترع عمر أو سلالة غير ظاهرة.',
+  general: 'القالب: عام. سمِّ الغرض وحالته الظاهرة.',
+};
+
+export function buildPrompt({ platform, tone, hint, previous, instruction, hasImage, language, niche, shop }) {
   const lines = [
     'أنت كاتب إعلانات سعودي محترف داخل تطبيق «LAQTA» لأصحاب المحلات والبياعين وصنّاع المحتوى.',
     hasImage
@@ -120,7 +128,13 @@ export function buildPrompt({ platform, tone, hint, previous, instruction, hasIm
     language === 'en'
       ? 'اكتب العنوان والوصف والهاشتاقات كلها بالإنجليزية التسويقية الطبيعية. لا تكتب أي جملة عربية.'
       : 'اكتب بالعربية حسب النبرة المطلوبة.',
+    NICHE_GUIDE[niche] || NICHE_GUIDE.general,
   ];
+  if (shop) {
+    lines.push(
+      `بيانات المتجر التي يجب ذكرها في آخر الوصف: ${JSON.stringify(shop)}. لا تخترع رقمًا أو اسمًا غير موجود هنا.`,
+    );
+  }
   if (hint) lines.push(`تفاصيل من المستخدم: ${hint}`);
   if (previous) {
     lines.push(
@@ -146,7 +160,7 @@ export function buildPrompt({ platform, tone, hint, previous, instruction, hasIm
   return lines.join('\n');
 }
 
-export function demoAd({ platform, tone, plan, previous, instruction, language }) {
+export function demoAd({ platform, tone, plan, previous, instruction, language, shop }) {
   const base = previous || {
     title: 'يد سوني أصلية — استخدام خفيف',
     description:
@@ -195,6 +209,10 @@ export function demoAd({ platform, tone, plan, previous, instruction, language }
         'For sale: original Sony controller, clean and fully working. Sticks and buttons are solid, lightly used. Price negotiable. Delivery in Riyadh or pickup.',
       hashtags: ['Haraj', 'Sony', 'PlayStation', 'Riyadh', 'UsedClean'],
     };
+  }
+  if (shop) {
+    const contact = [shop.name, shop.tagline, shop.phone].filter(Boolean).join(' · ');
+    if (contact) ad = { ...ad, description: `${ad.description}\n${contact}` };
   }
   return { ...ad, platform, source: 'demo', plan: plan || 'free', model: null };
 }
@@ -308,7 +326,21 @@ export function validate(body) {
   const mimeType = ['image/jpeg', 'image/png', 'image/webp'].includes(body.mimeType) ? body.mimeType : 'image/jpeg';
   const hint = body.hint ? String(body.hint).slice(0, 500) : '';
   const language = body.language === 'en' ? 'en' : 'ar';
-  return { value: { platform, tone, plan, instruction, previous, imageBase64, mimeType, hint, language } };
+  const niche = ['general', 'cars', 'electronics', 'realestate', 'birds'].includes(body.niche)
+    ? body.niche
+    : 'general';
+  const shop = cleanShop(body.shop);
+  return { value: { platform, tone, plan, instruction, previous, imageBase64, mimeType, hint, language, niche, shop } };
+}
+
+function cleanShop(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const shop = {};
+  for (const key of ['name', 'city', 'phone', 'activity', 'tagline']) {
+    const value = String(raw[key] || '').trim().slice(0, 80);
+    if (value) shop[key] = value;
+  }
+  return Object.keys(shop).length ? shop : null;
 }
 
 export function validateVideo(body) {

@@ -312,7 +312,14 @@ class _VideoEditorPageState extends State<VideoEditorPage> {
                 title: copy.videoAiTitle,
                 subtitle: copy.videoAiSub,
                 cost: copy.videoAiCost,
-                onTap: () => setState(() => _mode = _Mode.ai),
+                onTap: () {
+                  final plan = AppScope.of(context).credits.plan;
+                  if (!plan.allowsAiVideo) {
+                    _snack(copy.aiVideoLock);
+                    return;
+                  }
+                  setState(() => _mode = _Mode.ai);
+                },
               ),
               const SizedBox(height: 12),
               _Choice(
@@ -639,7 +646,7 @@ class _Choice extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          PriceTagChip(label: cost, dark: true),
+          if (cost.isNotEmpty) PriceTagChip(label: cost, dark: true),
         ],
       ),
     );

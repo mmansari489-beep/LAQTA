@@ -102,7 +102,21 @@ class CreditService extends ChangeNotifier {
         (OwnerBuild.enabled ? OwnerBuild.testPoints : plan.creditsPerPeriod);
   }
 
-  bool canAfford(int cost) => cost <= 0 || balance >= cost;
+  /// Owner test builds show an open meter and do not run out.
+  bool get unlimited => OwnerBuild.enabled && !serverManaged;
+
+  /// Internal monthly capacity for the active plan. The UI shows a percent, not this number.
+  int get capacity => plan.creditsPerPeriod;
+
+  /// Remaining share of this period, 0–100. Owner builds stay at 100.
+  int get remainingPercent {
+    if (unlimited) return 100;
+    final cap = capacity;
+    if (cap <= 0) return 0;
+    return ((balance / cap) * 100).round().clamp(0, 100);
+  }
+
+  bool canAfford(int cost) => unlimited || cost <= 0 || balance >= cost;
 
   Future<void> _rollIfNeeded() async {
     if (_prefs.getString(_periodKey) == _periodId) return;
@@ -131,6 +145,7 @@ class CreditService extends ChangeNotifier {
   /// Returns `false` if the balance is not enough (nothing is deducted).
   Future<bool> consume(int cost) async {
     if (cost <= 0) return true;
+    if (unlimited) return true;
     if (serverManaged) return true; // the proxy already charged
     await _rollIfNeeded();
     final next = balance - cost;

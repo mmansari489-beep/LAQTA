@@ -11,6 +11,7 @@ import 'package:laqta/shared/widgets/chunky_button.dart';
 import 'package:laqta/shared/widgets/outline_box.dart';
 import 'package:laqta/shared/widgets/section_title.dart';
 import 'package:laqta/shared/widgets/tag_chip.dart';
+import 'package:laqta/shared/widgets/usage_meter.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// حسابي: the shop profile («محلي», editable) + the current plan.
@@ -142,13 +143,7 @@ class AccountPage extends StatelessWidget {
                             ],
                           ),
                           const SizedBox(height: 10),
-                          Text(
-                            creditBalanceText(services.credits.balance),
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w900,
-                              fontSize: 20,
-                            ),
-                          ),
+                          UsageMeter(credits: services.credits),
                           const SizedBox(height: 12),
                           ChunkyButton(
                             label: AppStrings.seePlans,

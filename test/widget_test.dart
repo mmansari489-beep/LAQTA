@@ -34,7 +34,7 @@ void main() {
     await boot(tester, services);
     expect(find.text(AppStrings.snapAndPost), findsOneWidget);
     expect(find.text(AppStrings.noPostsTitle), findsOneWidget);
-    expect(find.text('رصيدك: 15 نقطة'), findsOneWidget);
+    expect(find.text('المتبقي 100%'), findsOneWidget);
   });
 
   testWidgets(
@@ -214,11 +214,11 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(420, 4000));
     await tester.pumpWidget(LaqtaApp(services: services));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('رصيدك: 15 نقطة'));
+    await tester.tap(find.text('المتبقي 100%'));
     await tester.pumpAndSettle();
     expect(find.text(AppStrings.free), findsWidgets);
-    expect(find.text(AppStrings.pro), findsOneWidget);
-    expect(find.text(AppStrings.premium), findsOneWidget);
+    expect(find.text(AppStrings.pro), findsWidgets);
+    expect(find.text(AppStrings.premium), findsWidgets);
     expect(find.text(AppStrings.business), findsNothing);
     expect(find.text(AppStrings.currentPlan), findsOneWidget);
     expect(find.text(AppStrings.recommended), findsOneWidget);
@@ -238,13 +238,14 @@ void main() {
     for (final f in AppStrings.premiumFeatures) {
       expect(find.text(f), findsWidgets);
     }
-    expect(find.text(planEquivalence(PlanTier.free)), findsOneWidget);
-    expect(find.text(planEquivalence(PlanTier.pro)), findsOneWidget);
-    expect(find.text(planEquivalence(PlanTier.premium)), findsOneWidget);
-    expect(find.text(topUpEquivalence()), findsOneWidget);
+    expect(find.text('استخدام شهري عادي'), findsWidgets);
+    expect(find.text('استخدام شهري أكبر'), findsWidgets);
+    expect(find.text('أعلى استخدام شهري'), findsWidgets);
     expect(find.text(AppStrings.topUpTitle), findsWidgets);
     expect(find.text(AppStrings.topUpOffer), findsOneWidget);
-    expect(find.text(AppStrings.costPhotoAd), findsOneWidget);
+    expect(find.text('مقارنة الباقات'), findsOneWidget);
+    expect(find.text('✓'), findsWidgets);
+    expect(find.text('✗'), findsWidgets);
     expect(find.text(AppStrings.subscribeNow), findsNothing);
     expect(find.text(AppStrings.topUpNow), findsNothing);
     expect(find.text(AppStrings.subscribeSoon), findsNothing);

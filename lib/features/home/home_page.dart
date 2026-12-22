@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:laqta/core/l10n/app_strings.dart';
 import 'package:laqta/core/l10n/copy.dart';
-import 'package:laqta/core/l10n/labels.dart';
 import 'package:laqta/core/router/app_routes.dart';
 import 'package:laqta/core/shell/app_shell.dart';
 import 'package:laqta/core/theme/app_colors.dart';
@@ -16,6 +15,8 @@ import 'package:laqta/shared/widgets/chunky_button.dart';
 import 'package:laqta/shared/widgets/laqta_header.dart';
 import 'package:laqta/shared/widgets/outline_box.dart';
 import 'package:laqta/shared/widgets/section_title.dart';
+import 'package:laqta/shared/widgets/usage_meter.dart';
+import 'package:laqta/features/snap_post/example_ad.dart';
 import 'package:laqta/shared/widgets/viewfinder_frame.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -71,14 +72,17 @@ class HomePage extends StatelessWidget {
                   const SizedBox(height: 10),
                   ListenableBuilder(
                     listenable: services.credits,
-                    builder: (context, _) => UsesPill(
-                      label: creditBalanceText(services.credits.balance),
+                    builder: (context, _) => UsageMeter(
+                      credits: services.credits,
+                      light: true,
                       onTap: () =>
                           Navigator.of(context).pushNamed(AppRoutes.plans),
                     ),
                   ),
                   const SizedBox(height: 16),
                   const _SnapHero(),
+                  const SizedBox(height: 12),
+                  const _ExampleButton(),
                 ],
               ),
             ),
@@ -348,7 +352,7 @@ class _SnapHero extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  Copy.of(context).snapAndPostHint,
+                  Copy.of(context).snapOutcome,
                   style: const TextStyle(
                     fontWeight: FontWeight.w700,
                     fontSize: 14,
@@ -400,18 +404,25 @@ class _QuickTools extends StatelessWidget {
 
     return Row(
       children: [
-        _Tool(Icons.smart_display_outlined, copy.toolVideo, () {
-          pickVideo();
-        }),
+        _Tool(
+          Icons.smart_display_outlined,
+          copy.toolVideo,
+          copy.toolVideoOutcome,
+          () {
+            pickVideo();
+          },
+        ),
         _Tool(
           Icons.record_voice_over_outlined,
           copy.toolArabic,
+          copy.toolArabicOutcome,
           () => setLang('ar'),
           selected: settings.adLanguage == 'ar',
         ),
         _Tool(
           Icons.translate_rounded,
           copy.toolForeign,
+          copy.toolForeignOutcome,
           () => setLang('en'),
           selected: settings.adLanguage == 'en',
         ),
@@ -420,10 +431,32 @@ class _QuickTools extends StatelessWidget {
   }
 }
 
+class _ExampleButton extends StatelessWidget {
+  const _ExampleButton();
+
+  @override
+  Widget build(BuildContext context) {
+    return ChunkyButton(
+      key: const ValueKey('try-example'),
+      label: Copy.of(context).tryExample,
+      variant: ChunkyVariant.white,
+      height: 48,
+      onPressed: () => openExampleAd(context),
+    );
+  }
+}
+
 class _Tool extends StatelessWidget {
-  const _Tool(this.icon, this.label, this.onTap, {this.selected = false});
+  const _Tool(
+    this.icon,
+    this.label,
+    this.outcome,
+    this.onTap, {
+    this.selected = false,
+  });
   final IconData icon;
   final String label;
+  final String outcome;
   final VoidCallback onTap;
   final bool selected;
 
@@ -448,6 +481,18 @@ class _Tool extends StatelessWidget {
                   fontWeight: FontWeight.w800,
                   fontSize: 12,
                   height: 1.2,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                outcome,
+                textAlign: TextAlign.center,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 10,
+                  height: 1.25,
                 ),
               ),
             ],

@@ -180,8 +180,8 @@ class _OwnerBanner extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
           child: Text(
             en
-                ? 'LAQTA owner test · Premium · 3,500 test points · not the public app'
-                : 'نسخة تجربة مالك LAQTA · بريميوم · ٣٥٠٠ نقطة للتجربة · ليست النسخة العامة',
+                ? 'LAQTA owner test · Premium · open usage · not the public app'
+                : 'نسخة تجربة مالك LAQTA · بريميوم · استخدام مفتوح · ليست النسخة العامة',
             textAlign: TextAlign.center,
             style: const TextStyle(
               color: AppColors.navy,

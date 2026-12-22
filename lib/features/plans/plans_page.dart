@@ -1,7 +1,6 @@
 import 'package:laqta/core/l10n/app_strings.dart';
 import 'package:laqta/core/owner_build.dart';
 import 'package:laqta/core/l10n/copy.dart';
-import 'package:laqta/core/l10n/labels.dart';
 import 'package:laqta/core/theme/app_colors.dart';
 
 import 'package:laqta/features/plans/plan_tier.dart';
@@ -108,7 +107,7 @@ class _PlansPageState extends State<PlansPage> {
                 price: _price(PlanTier.free),
                 unit: _unit(PlanTier.free),
                 features: Copy.of(context).freeFeatures,
-                equivalence: planEquivalence(PlanTier.free),
+                equivalence: Copy.of(context).pick('استخدام شهري عادي', 'Standard monthly usage'),
                 footerChip: OwnerBuild.enabled ? null : AppStrings.currentPlan,
               ),
               const SizedBox(height: 16),
@@ -117,7 +116,7 @@ class _PlansPageState extends State<PlansPage> {
                 price: _price(PlanTier.pro),
                 unit: _unit(PlanTier.pro),
                 features: Copy.of(context).proFeatures,
-                equivalence: planEquivalence(PlanTier.pro),
+                equivalence: Copy.of(context).pick('استخدام شهري أكبر', 'Larger monthly usage'),
                 footer: const _OwnerPayNote(),
               ),
               const SizedBox(height: 16),
@@ -128,7 +127,7 @@ class _PlansPageState extends State<PlansPage> {
                 unit: _unit(PlanTier.premium),
                 highlighted: true,
                 features: Copy.of(context).premiumFeatures,
-                equivalence: planEquivalence(PlanTier.premium),
+                equivalence: Copy.of(context).pick('أعلى استخدام شهري', 'Highest monthly usage'),
                 footerChip: OwnerBuild.enabled ? AppStrings.currentPlan : null,
                 footer: const _OwnerPayNote(),
               ),
@@ -141,11 +140,11 @@ class _PlansPageState extends State<PlansPage> {
                   Copy.of(context).topUpOffer,
                   Copy.of(context).topUpHint,
                 ],
-                equivalence: topUpEquivalence(),
+                equivalence: Copy.of(context).pick('يزيد الاستخدام المتاح', 'Adds available usage'),
                 footer: const _OwnerPayNote(),
               ),
               const SizedBox(height: 16),
-              const _CostsCard(),
+              const _CompareTable(),
               const SizedBox(height: 18),
               const Text(
                 AppStrings.cancelAnytime,
@@ -369,41 +368,70 @@ class _PlanCard extends StatelessWidget {
   }
 }
 
-class _CostsCard extends StatelessWidget {
-  const _CostsCard();
+class _CompareTable extends StatelessWidget {
+  const _CompareTable();
 
   @override
   Widget build(BuildContext context) {
-    final lines = [
-      AppStrings.costPhotoAd,
-      AppStrings.costQuickEdit,
-      AppStrings.costBackground,
-      AppStrings.costVideoManual,
-      AppStrings.costVoice,
-      AppStrings.costCaptions,
-      AppStrings.costVideoAi,
+    final copy = Copy.of(context);
+    final rows = <(String, bool, bool, bool)>[
+      (copy.pick('إعلان من صورة', 'Photo ad'), true, true, true),
+      (copy.pick('تعديل فيديو يدوي', 'Manual video edit'), true, true, true),
+      (copy.pick('علامة LAQTA', 'LAQTA watermark'), true, false, false),
+      (copy.pick('تعديل فيديو بالذكاء', 'AI video edit'), false, true, true),
+      (copy.pick('خلفيات استوديو', 'Studio backgrounds'), false, true, true),
+      (copy.pick('بيانات المتجر تلقائيًا', 'Store profile on the ad'), false, true, true),
+      (copy.pick('قوالب حسب المجال', 'Niche templates'), false, false, true),
+      (copy.pick('استخدام أكبر', 'Larger usage'), false, true, true),
+      (copy.pick('أقوى ذكاء', 'Strongest AI'), false, false, true),
+      (copy.pick('أولوية السرعة', 'Priority speed'), false, false, true),
     ];
+    Widget mark(bool on) => Text(
+      on ? '✓' : '✗',
+      textAlign: TextAlign.center,
+      style: TextStyle(
+        fontWeight: FontWeight.w900,
+        fontSize: 16,
+        color: on ? AppColors.navy : AppColors.muted,
+      ),
+    );
     return OutlineBox(
       color: AppColors.white,
       radius: 24,
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            AppStrings.costsTitle,
-            style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18),
+          Text(
+            copy.pick('مقارنة الباقات', 'Compare plans'),
+            style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18),
           ),
           const SizedBox(height: 10),
-          for (final line in lines)
+          Row(
+            children: [
+              const Expanded(flex: 3, child: SizedBox()),
+              Expanded(child: Text(AppStrings.free, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 12))),
+              Expanded(child: Text(AppStrings.pro, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 12))),
+              Expanded(child: Text(AppStrings.premium, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 12))),
+            ],
+          ),
+          const SizedBox(height: 6),
+          for (final row in rows)
             Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Text(
-                line,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 15,
-                ),
+              padding: const EdgeInsets.symmetric(vertical: 5),
+              child: Row(
+                children: [
+                  Expanded(
+                    flex: 3,
+                    child: Text(
+                      row.$1,
+                      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
+                    ),
+                  ),
+                  Expanded(child: mark(row.$2)),
+                  Expanded(child: mark(row.$3)),
+                  Expanded(child: mark(row.$4)),
+                ],
               ),
             ),
         ],

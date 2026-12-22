@@ -126,7 +126,7 @@ void main() {
     testWidgets('keeps local free credits and sends no token', (tester) async {
       final (services, reqs) = await testServices();
       await boot(tester, services);
-      expect(find.text('رصيدك: 15 نقطة'), findsOneWidget);
+      expect(find.text('المتبقي 100%'), findsOneWidget);
       await tapText(tester, AppStrings.snapAndPost);
       await tapText(tester, AppStrings.fromGallery);
       await tapText(tester, AppStrings.generateAd);
@@ -222,7 +222,7 @@ void main() {
       );
       await services.refreshAccount();
       await boot(tester, services);
-      expect(find.text('رصيدك: 7 نقاط'), findsOneWidget);
+      expect(find.text('المتبقي 47%'), findsOneWidget);
 
       await tapText(tester, AppStrings.snapAndPost);
       await tapText(tester, AppStrings.fromGallery);
@@ -265,7 +265,7 @@ void main() {
       await boot(tester, services);
       await tester.binding.setSurfaceSize(const Size(420, 4000));
       await tester.pumpAndSettle();
-      await tapText(tester, 'رصيدك: 15 نقطة');
+      await tapText(tester, 'المتبقي 100%');
       expect(find.text(AppStrings.subscribeNow), findsNothing);
       final started = await services.billing.buy('laqta_pro_monthly');
       expect(started, BuyResult.started);
@@ -311,7 +311,7 @@ void main() {
       await boot(tester, services);
       await tester.binding.setSurfaceSize(const Size(420, 4000));
       await tester.pumpAndSettle();
-      await tapText(tester, 'رصيدك: 15 نقطة');
+      await tapText(tester, 'المتبقي 100%');
       await tapText(tester, AppStrings.billingYearly);
       expect(find.text(AppStrings.subscribeNow), findsNothing);
       await services.billing.buy('laqta_premium_yearly');
@@ -342,7 +342,7 @@ void main() {
       await boot(tester, services);
       await tester.binding.setSurfaceSize(const Size(420, 4000));
       await tester.pumpAndSettle();
-      await tapText(tester, 'رصيدك: 15 نقطة');
+      await tapText(tester, 'المتبقي 100%');
       expect(find.text(AppStrings.subscribeNow), findsNothing);
       expect(await services.billing.buy('laqta_pro_monthly'), BuyResult.needsLogin);
       expect(store.bought, isEmpty);
@@ -359,7 +359,7 @@ void main() {
       await boot(tester, services);
       await tester.binding.setSurfaceSize(const Size(420, 4000));
       await tester.pumpAndSettle();
-      await tapText(tester, 'رصيدك: 15 نقطة');
+      await tapText(tester, 'المتبقي 100%');
       expect(find.text(AppStrings.subscribeSoon), findsNothing);
       expect(await services.billing.buy('laqta_pro_monthly'), BuyResult.soon);
       expect(store.bought, isEmpty);

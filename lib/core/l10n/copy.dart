@@ -34,6 +34,31 @@ class Copy {
   String get snapAndPost => pick(AppStrings.snapAndPost, 'Snap & post');
   String get snapAndPostHint =>
       pick(AppStrings.snapAndPostHint, 'A photo or video, and we write the ad');
+  String get snapOutcome =>
+      pick('ارفع صورة ← إعلان جاهز للنشر', 'Upload a photo → a ready ad');
+  String get tryExample => pick('جرّب بمثال', 'Try with example');
+  String get toolVideoOutcome =>
+      pick('فيديو قصير ← مونتاج سريع للبيع', 'Short video → a quick sales edit');
+  String get toolArabicOutcome =>
+      pick('نص الإعلان يطلع بالعربي', 'The ad text comes out in Arabic');
+  String get toolForeignOutcome =>
+      pick('نص الإعلان يطلع بالأجنبي', 'The ad text comes out in English');
+  String get exampleBanner =>
+      pick('هذا مثال، وما ينقص من استخدامك', 'This is an example and does not use your meter');
+  String get studioTitle => pick('خلفيات استوديو', 'Studio backgrounds');
+  String get studioLock =>
+      pick('خلفيات الاستوديو تفتح مع برو', 'Studio backgrounds unlock with Pro');
+  String get nicheTitle => pick('قوالب حسب المجال', 'Templates by niche');
+  String get nicheLock =>
+      pick('قوالب المجال تفتح مع بريميوم', 'Niche templates unlock with Premium');
+  String get aiVideoLock =>
+      pick('تعديل الفيديو بالذكاء يفتح مع برو', 'AI video editing unlocks with Pro');
+  String get storeApplyNote => pick(
+    'بيانات المتجر تنحفظ، وتنضاف للإعلان تلقائيًا مع برو وبريميوم',
+    'Store details are saved, and they are added to the ad automatically on Pro and Premium',
+  );
+  String get usageHistory => pick('سجل الاستخدام', 'Usage history');
+  String get usageEmpty => pick('ما استخدمت LAQTA للحين', 'No LAQTA use yet');
   String get quickTools => pick(AppStrings.quickTools, 'Quick tools');
   String get recentPosts => pick(AppStrings.recentPosts, 'Your latest posts');
   String get seeAll => pick(AppStrings.seeAllAds, 'See all');
@@ -72,7 +97,7 @@ class Copy {
   String get settingsTitle => pick('الإعدادات', 'Settings');
   String get settingsAccount => pick('الحساب', 'Account');
   String get settingsAccountSub =>
-      pick('النقاط وحذف الحساب', 'Points and delete account');
+      pick('الاستخدام وحذف الحساب', 'Usage and delete account');
   String get settingsStore => pick('المحل', 'Store');
   String get settingsStoreSub =>
       pick('الاسم ورقم التواصل', 'Name and contact number');
@@ -135,8 +160,8 @@ class Copy {
   );
   String get termsTitle => pick('شروط الاستخدام', 'Terms of use');
   String get termsBody => pick(
-    'LAQTA يكتب لك إعلان جاهز وتنسخه أو تشاركه. النقاط ما لها قيمة نقدية. بعض الأدوات تنضاف تدريجيًا.',
-    'LAQTA writes a ready ad that you copy or share. Points have no cash value. Some tools arrive in later updates.',
+    'LAQTA يكتب لك إعلان جاهز وتنسخه أو تشاركه. مقياس الاستخدام يوضح الباقي من باقتك. بعض الأدوات تنضاف تدريجيًا.',
+    'LAQTA writes a ready ad that you copy or share. The usage meter shows what is left on your plan. Some tools arrive in later updates.',
   );
   String get openSettings => pick('الإعدادات', 'Settings');
 
@@ -144,12 +169,12 @@ class Copy {
   String get videoChooseKicker => pick('اختر طريقة واحدة', 'Pick one way');
   String get videoAiTitle => pick('تعديل بالذكاء الاصطناعي', 'AI edit');
   String get videoManualTitle => pick('تعديل بنفسك', 'Edit yourself');
-  String get videoAiCost => pick('١٠ نقاط', '10 pts');
-  String get videoManualCost => pick('٥ نقاط', '5 pts');
+  String get videoAiCost => pick('برو', 'Pro');
+  String get videoManualCost => pick('متاح', 'Included');
   String get videoAiSub =>
       pick('نكتب الإعلان والتعليق الصوتي', 'We write the ad and the voiceover');
   String get videoManualSub =>
-      pick('قص، كتابة، وسرعة — والنقاط عند الحفظ', 'Trim, text, and speed — points only when you save');
+      pick('قص، كتابة، وسرعة — الاستخدام عند الحفظ', 'Trim, text, and speed — counted when you save');
   String get videoPick => pick('اختر فيديو', 'Choose a video');
   String get videoGenerate => pick('ولّد واحفظ', 'Generate and save');
   String get videoSave => pick('احفظ الإعلان', 'Save ad');
@@ -167,12 +192,12 @@ class Copy {
   String get videoMute => pick('كتم الصوت', 'Mute');
   String get videoVolume => pick('مستوى الصوت', 'Volume');
   String get videoAiFailed => pick(
-    'تعديل الذكاء ما اشتغل. ما انخصمت نقاط.',
-    'The AI edit did not work. No points were taken.',
+    'تعديل الذكاء ما اشتغل. ما انحسب من استخدامك.',
+    'The AI edit did not work. Your meter was not used.',
   );
   String get videoExportFailed => pick(
-    'ما قدرنا نحفظ الفيديو. ما انخصمت نقاط.',
-    'The video could not be saved. No points were taken.',
+    'ما قدرنا نحفظ الفيديو. ما انحسب من استخدامك.',
+    'The video could not be saved. Your meter was not used.',
   );
   String get videoPlayback => pick('العرض', 'Playback');
   String get videoNoFile =>
@@ -180,36 +205,36 @@ class Copy {
   String get orVideo => pick('أو اختر فيديو', 'Or choose a video');
 
   String get plansHeadline =>
-      pick(AppStrings.plansHeadline, 'Upgrade and add points');
+      pick(AppStrings.plansHeadline, 'Upgrade your plan');
   String get plansSub => pick(
     AppStrings.plansSub,
-    'Free is 15 points a month, Pro 120, Premium 350. Yearly billing saves two months.',
+    'Each plan has a monthly usage meter. Yearly billing saves two months.',
   );
   List<String> get freeFeatures => english
       ? const [
-          '15 points a month',
+          'Standard monthly usage',
           'A small LAQTA watermark on the ad',
-          'Ad copy for every platform',
+          'Photo ads and basic manual video editing',
         ]
       : AppStrings.freeFeatures;
   List<String> get proFeatures => english
       ? const [
-          '120 points a month',
+          'Larger monthly usage',
           'No LAQTA watermark',
-          'Stronger AI and ready hashtags',
-          'Store name and phone added automatically',
+          'AI video editing and a faster model',
+          'Studio backgrounds and saved store profile',
         ]
       : AppStrings.proFeatures;
   List<String> get premiumFeatures => english
       ? const [
-          '350 points a month',
+          'Highest monthly usage',
           'No LAQTA watermark',
-          'Stronger AI and ready hashtags',
-          'Store name and phone added automatically',
-          'Arabic and foreign speech',
+          'Strongest AI and priority speed',
+          'Niche templates, studio backgrounds, and store profile',
+          'AI video editing',
         ]
       : AppStrings.premiumFeatures;
-  String get topUpOffer => pick(AppStrings.topUpOffer, '50 points = 9 SAR');
+  String get topUpOffer => pick(AppStrings.topUpOffer, 'Extra usage = 9 SAR');
   String get topUpHint => pick(
     AppStrings.topUpHint,
     'Adds to your balance and is not reset with the month',

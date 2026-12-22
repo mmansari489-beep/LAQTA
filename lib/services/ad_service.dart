@@ -31,6 +31,7 @@ class AdService {
     required PlanTier plan,
     Map<String, dynamic>? shop,
     String language = 'ar',
+    String? niche,
   }) async {
     final json = await _client.postJson('/v1/ads/generate', {
       'platform': platform,
@@ -38,6 +39,7 @@ class AdService {
       'language': language == 'en' ? 'en' : 'ar',
       // The proxy maps the plan to a Gemini model (stronger plan, stronger AI).
       'plan': plan.id,
+      if (niche != null && niche.isNotEmpty) 'niche': niche,
       if (shop != null && shop.isNotEmpty) 'shop': shop,
       'mimeType': mimeType,
       'imageBase64': base64Encode(image),

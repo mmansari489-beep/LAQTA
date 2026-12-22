@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:image_picker/image_picker.dart';
 import 'package:laqta/core/l10n/app_strings.dart';
+import 'package:laqta/core/l10n/copy.dart';
 import 'package:laqta/core/router/app_routes.dart';
 import 'package:laqta/core/theme/app_colors.dart';
 import 'package:laqta/services/api_client.dart';
@@ -31,6 +32,7 @@ class _ProfilePageState extends State<ProfilePage> {
   late final TextEditingController _name;
   late final TextEditingController _city;
   late final TextEditingController _phone;
+  late final TextEditingController _tagline;
   String _activity = '';
   String? _logo;
   bool _loaded = false;
@@ -45,6 +47,7 @@ class _ProfilePageState extends State<ProfilePage> {
     _name = TextEditingController(text: p.name);
     _city = TextEditingController(text: p.city);
     _phone = TextEditingController(text: p.phone);
+    _tagline = TextEditingController(text: p.tagline);
     _activity = p.activity;
     _logo = p.logoBase64;
   }
@@ -54,6 +57,7 @@ class _ProfilePageState extends State<ProfilePage> {
     _name.dispose();
     _city.dispose();
     _phone.dispose();
+    _tagline.dispose();
     super.dispose();
   }
 
@@ -91,6 +95,7 @@ class _ProfilePageState extends State<ProfilePage> {
         city: _city.text,
         phone: _phone.text,
         activity: _activity,
+        tagline: _tagline.text,
         logoBase64: _logo,
       ),
     );
@@ -174,6 +179,20 @@ class _ProfilePageState extends State<ProfilePage> {
               keyboardType: TextInputType.phone,
               ltr: true,
             ),
+            const SizedBox(height: 14),
+            LaqtaTextField(
+              controller: _tagline,
+              label: Copy.of(context).pick('سطر تعريفي', 'Tagline'),
+              hint: Copy.of(context).pick('اختياري', 'Optional'),
+            ),
+            if (!AppScope.of(context).credits.plan.allowsStoreApply)
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: Text(
+                  Copy.of(context).storeApplyNote,
+                  style: const TextStyle(fontWeight: FontWeight.w700, height: 1.4),
+                ),
+              ),
             const SectionTitle(AppStrings.shopActivity),
             Wrap(
               spacing: 8,

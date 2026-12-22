@@ -20,7 +20,10 @@ import 'package:laqta/shared/widgets/laqta_header.dart';
 import 'package:laqta/shared/widgets/outline_box.dart';
 import 'package:laqta/shared/widgets/section_title.dart';
 import 'package:laqta/shared/widgets/tag_chip.dart';
+import 'package:laqta/shared/widgets/usage_meter.dart';
 import 'package:laqta/shared/widgets/viewfinder_frame.dart';
+import 'package:laqta/features/snap_post/studio_compose.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Phase 1, step 1: shoot/pick a photo, choose platform + tone, generate.
@@ -36,6 +39,8 @@ class _SnapPageState extends State<SnapPage> {
   String _platform = 'haraj';
   String _tone = 'saudi';
   String _language = 'ar';
+  String _studio = '';
+  String _niche = 'general';
   bool _seeded = false;
   bool _busy = false;
   String? _error;
@@ -96,14 +101,23 @@ class _SnapPageState extends State<SnapPage> {
       _error = null;
     });
     try {
+      var image = photo.bytes;
+      var mime = photo.mimeType;
+      if (_studio.isNotEmpty && services.credits.plan.allowsStudio) {
+        final bg = await rootBundle.load('assets/studio/$_studio.png');
+        image = await composeOnStudio(photo.bytes, bg.buffer.asUint8List());
+        mime = 'image/png';
+      }
+      final plan = services.credits.plan;
       final ad = await services.ads.generate(
-        image: photo.bytes,
-        mimeType: photo.mimeType,
+        image: image,
+        mimeType: mime,
         platform: _platform,
         tone: _tone,
-        plan: services.credits.plan,
-        shop: services.profile.shopJson,
+        plan: plan,
+        shop: plan.allowsStoreApply ? services.profile.shopJson : null,
         language: _language,
+        niche: plan.allowsNicheTemplates ? _niche : null,
       );
       await services.credits.consume(CreditCosts.photoAd);
       await services.settings.recordUse('photo', CreditCosts.photoAd);
@@ -112,7 +126,7 @@ class _SnapPageState extends State<SnapPage> {
         platform: _platform,
         tone: _tone,
         ad: ad,
-        imageBytes: photo.bytes,
+        imageBytes: image,
       );
       if (!mounted) return;
       await Navigator.of(context).pushNamed(
@@ -121,7 +135,8 @@ class _SnapPageState extends State<SnapPage> {
           ad: ad,
           platform: _platform,
           tone: _tone,
-          imageBytes: photo.bytes,
+          imageBytes: image,
+          niche: services.credits.plan.allowsNicheTemplates ? _niche : null,
           imagePath: photo.path,
           historyId: entry.id,
         ),
@@ -164,13 +179,7 @@ class _SnapPageState extends State<SnapPage> {
                   onPressed: _generate,
                 ),
                 const SizedBox(height: 6),
-                Text(
-                  'يُحتسب ${CreditCosts.photoAd} ${creditWord(CreditCosts.photoAd)} لكل إعلان · ${creditBalanceText(credits.balance)}',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
+                UsageMeter(credits: credits),
               ],
             ),
           ),
@@ -235,6 +244,13 @@ class _SnapPageState extends State<SnapPage> {
                   onTap: () => setState(() => _tone = id),
                 ),
             ],
+          ),
+          const SizedBox(height: 20),
+          _StudioAndNiche(
+            studio: _studio,
+            niche: _niche,
+            onStudio: (id) => setState(() => _studio = id),
+            onNiche: (id) => setState(() => _niche = id),
           ),
           const SizedBox(height: 20),
           if (_error != null)
@@ -466,6 +482,76 @@ class _ErrorCard extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+class _StudioAndNiche extends StatelessWidget {
+  const _StudioAndNiche({
+    required this.studio,
+    required this.niche,
+    required this.onStudio,
+    required this.onNiche,
+  });
+
+  final String studio;
+  final String niche;
+  final ValueChanged<String> onStudio;
+  final ValueChanged<String> onNiche;
+
+  @override
+  Widget build(BuildContext context) {
+    final copy = Copy.of(context);
+    final plan = AppScope.of(context).credits.plan;
+    final studios = [
+      ('white', copy.pick('أبيض استوديو', 'Studio white')),
+      ('marble', copy.pick('رخام فاخر', 'Marble')),
+      ('wood', copy.pick('خشب دافئ', 'Warm wood')),
+      ('dark', copy.pick('داكن فخم', 'Dark studio')),
+    ];
+    final niches = [
+      ('cars', copy.pick('السيارات', 'Cars')),
+      ('electronics', copy.pick('الإلكترونيات', 'Electronics')),
+      ('realestate', copy.pick('العقار', 'Real estate')),
+      ('birds', copy.pick('العام والطيور', 'General / birds')),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SectionTitle(copy.studioTitle),
+        if (!plan.allowsStudio)
+          Text(copy.studioLock, style: const TextStyle(fontWeight: FontWeight.w700))
+        else
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final item in studios)
+                ChoiceTag(
+                  label: item.$2,
+                  selected: studio == item.$1,
+                  onTap: () => onStudio(studio == item.$1 ? '' : item.$1),
+                ),
+            ],
+          ),
+        const SizedBox(height: 16),
+        SectionTitle(copy.nicheTitle),
+        if (!plan.allowsNicheTemplates)
+          Text(copy.nicheLock, style: const TextStyle(fontWeight: FontWeight.w700))
+        else
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final item in niches)
+                ChoiceTag(
+                  label: item.$2,
+                  selected: niche == item.$1,
+                  onTap: () => onNiche(item.$1),
+                ),
+            ],
+          ),
+      ],
     );
   }
 }

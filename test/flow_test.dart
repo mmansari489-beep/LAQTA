@@ -132,7 +132,14 @@ void main() {
       expect(find.text(AppStrings.profileSetupTitle), findsNothing);
 
       await generate(tester);
-      final body = jsonDecode(reqs.single.body) as Map<String, dynamic>;
+      final freeBody = jsonDecode(reqs.single.body) as Map<String, dynamic>;
+      expect(freeBody.containsKey('shop'), isFalse);
+      await services.credits.setPlan(PlanTier.pro);
+      await tester.tap(find.byIcon(Icons.chevron_right_rounded));
+      await tester.pumpAndSettle();
+      await tapVisible(tester, AppStrings.fromGallery);
+      await tapVisible(tester, AppStrings.generateAd);
+      final body = jsonDecode(reqs.last.body) as Map<String, dynamic>;
       expect(body['shop'], {
         'name': 'بقالة النخيل',
         'city': 'جدة',

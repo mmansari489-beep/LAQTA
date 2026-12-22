@@ -30,6 +30,7 @@ class ReadyPostArgs {
     this.imageBytes,
     this.imagePath,
     this.historyId,
+    this.niche,
   });
 
   final GeneratedAd ad;
@@ -42,6 +43,7 @@ class ReadyPostArgs {
   /// File path of the compressed photo, used to attach it when sharing.
   final String? imagePath;
   final String? historyId;
+  final String? niche;
 }
 
 class ReadyPostPage extends StatefulWidget {
@@ -60,6 +62,7 @@ class _ReadyPostPageState extends State<ReadyPostPage> {
   late final TextEditingController _price;
   late final TextEditingController _details;
   late PreviewKind _preview;
+  bool _storeApplied = false;
   EditInstruction? _editing;
   String? _error;
 
@@ -72,6 +75,34 @@ class _ReadyPostPageState extends State<ReadyPostPage> {
     _details = TextEditingController();
     _text = TextEditingController(text: _ad.toShareText());
     _preview = PreviewKind.forPlatform(widget.args.platform);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_storeApplied) return;
+    _storeApplied = true;
+    final services = AppScope.of(context);
+    if (!services.credits.plan.allowsStoreApply) return;
+    final profile = services.profile.profile;
+    final bits = [
+      if (profile.name.trim().isNotEmpty) profile.name.trim(),
+      if (profile.tagline.trim().isNotEmpty) profile.tagline.trim(),
+      if (profile.phone.trim().isNotEmpty) profile.phone.trim(),
+    ];
+    if (bits.isEmpty) return;
+    final line = bits.join(' · ');
+    if (_baseDescription.contains(line)) return;
+    _baseDescription = '$_baseDescription\n$line';
+    _ad = GeneratedAd(
+      title: _ad.title,
+      description: _baseDescription,
+      hashtags: _ad.hashtags,
+      suggestedPrice: _ad.suggestedPrice,
+      bestTime: _ad.bestTime,
+      source: _ad.source,
+    );
+    _text.text = _ad.toShareText();
   }
 
   @override
@@ -227,6 +258,22 @@ class _ReadyPostPageState extends State<ReadyPostPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (widget.args.ad.source == 'example')
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Text(
+                  Copy.of(context).exampleBanner,
+                  style: const TextStyle(fontWeight: FontWeight.w800),
+                ),
+              ),
+            if ((widget.args.niche ?? '').isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Text(
+                  widget.args.niche!,
+                  style: const TextStyle(fontWeight: FontWeight.w800),
+                ),
+              ),
             // Preview header: title + the AI level of the current plan.
             Row(
               children: [
@@ -276,7 +323,8 @@ class _ReadyPostPageState extends State<ReadyPostPage> {
                           builder: (context, _) => PlatformPreview(
                             kind: _preview,
                             text: _postText,
-                            shopName: profile.hasName
+                            shopName: services.credits.plan.allowsStoreApply &&
+                                    profile.hasName
                                 ? profile.name
                                 : AppStrings.yourShop,
                             imageBytes: widget.args.imageBytes,

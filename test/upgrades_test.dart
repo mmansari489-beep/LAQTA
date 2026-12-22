@@ -54,7 +54,7 @@ void main() {
     expect(find.text(AppStrings.seeAllAds), findsNothing);
   });
 
-  testWidgets('video editor offers AI at 10 pts and manual at 5 pts', (
+  testWidgets('video editor offers AI and manual without point costs', (
     tester,
   ) async {
     final (services, _) = await testServices();
@@ -72,21 +72,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('تعديل بالذكاء الاصطناعي'), findsOneWidget);
     expect(find.text('تعديل بنفسك'), findsOneWidget);
-    expect(find.text('١٠ نقاط'), findsOneWidget);
-    expect(find.text('٥ نقاط'), findsOneWidget);
+    expect(find.text('١٠ نقاط'), findsNothing);
+    expect(find.text('٥ نقاط'), findsNothing);
     await tester.ensureVisible(find.byKey(const ValueKey('ai-edit')));
     await tester.tap(find.byKey(const ValueKey('ai-edit')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-    expect(
-      find.byKey(const ValueKey('ai-edit')),
-      findsNothing,
-      reason: find.byType(Text).evaluate().map((e) => (e.widget as Text).data).join(' | '),
-    );
-    expect(find.text('فرصة اليوم…'), findsOneWidget);
-    expect(find.text('LAQTA'), findsOneWidget);
-    expect(CreditCosts.videoAi, 10);
-    expect(CreditCosts.videoManual, 5);
+    expect(find.text('تعديل الفيديو بالذكاء يفتح مع برو'), findsOneWidget);
+    expect(find.byKey(const ValueKey('ai-edit')), findsOneWidget);
+    expect(CreditCosts.videoAi, greaterThan(CreditCosts.videoManual));
+    expect(CreditCosts.videoManual, greaterThan(CreditCosts.photoAd));
   });
 
   testWidgets('app language switch flips copy and direction', (tester) async {

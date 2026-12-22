@@ -548,11 +548,18 @@ void main() {
   );
 
   test('Arabic labels', () {
-    expect(creditBalanceText(15), 'رصيدك: 15 نقطة');
-    expect(creditBalanceText(10), 'رصيدك: 10 نقاط');
-    expect(creditBalanceText(2), 'رصيدك: نقطتين');
-    expect(creditBalanceText(1), 'رصيدك: نقطة واحدة');
-    expect(creditBalanceText(0), 'خلصت نقاطك');
+    expect(
+      usageMeterLabel(percent: 100, unlimited: false, english: false),
+      'المتبقي 100%',
+    );
+    expect(
+      usageMeterLabel(percent: 100, unlimited: true, english: false),
+      '100% مفتوح',
+    );
+    expect(
+      usageMeterLabel(percent: 40, unlimited: false, english: true),
+      '40% left',
+    );
     final now = DateTime(2026, 12, 6, 12);
     expect(
       timeAgoAr(now.subtract(const Duration(hours: 2)), now: now),

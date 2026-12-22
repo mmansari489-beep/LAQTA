@@ -188,12 +188,12 @@ class _AccountSection extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              copy.pointsHistory,
+              copy.usageHistory,
               style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18),
             ),
             const SizedBox(height: 8),
             if (uses.isEmpty)
-              OutlineBox(child: Text(copy.pointsEmpty))
+              OutlineBox(child: Text(copy.usageEmpty))
             else
               for (final use in uses) _UseRow(copy: copy, use: use),
             const SizedBox(height: 28),
@@ -222,13 +222,6 @@ class _UseRow extends StatelessWidget {
               child: Text(
                 copy.useLabel(use.kind),
                 style: const TextStyle(fontWeight: FontWeight.w800),
-              ),
-            ),
-            Text(
-              '${use.points} ${copy.pointsUnit}',
-              style: const TextStyle(
-                fontWeight: FontWeight.w900,
-                color: AppColors.navy,
               ),
             ),
           ],

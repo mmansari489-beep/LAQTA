@@ -31,6 +31,17 @@ String creditWord(int n) {
   return 'نقطة';
 }
 
+/// Visible usage meter. Point counts stay internal.
+String usageMeterLabel({
+  required int percent,
+  required bool unlimited,
+  required bool english,
+}) {
+  if (unlimited) return english ? 'Open' : '100% مفتوح';
+  if (percent <= 0) return english ? '0% left' : 'المتبقي 0%';
+  return english ? '$percent% left' : 'المتبقي $percent%';
+}
+
 /// Home / snap balance copy with Arabic number agreement.
 String creditBalanceText(int balance) {
   if (balance <= 0) return 'خلصت نقاطك';
