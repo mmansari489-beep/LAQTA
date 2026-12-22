@@ -1,6 +1,9 @@
 import 'package:flutter/services.dart';
 import 'package:laqta/core/l10n/app_strings.dart';
+import 'package:laqta/core/l10n/ad_locale.dart';
 import 'package:laqta/core/l10n/copy.dart';
+import 'package:laqta/core/router/app_routes.dart';
+import 'package:laqta/features/snap_post/reel_page.dart';
 import 'package:laqta/core/l10n/labels.dart';
 import 'package:laqta/core/theme/app_colors.dart';
 import 'package:laqta/features/plans/out_of_credits_dialog.dart';
@@ -61,6 +64,9 @@ class _ReadyPostPageState extends State<ReadyPostPage> {
   late final TextEditingController _text;
   late final TextEditingController _price;
   late final TextEditingController _details;
+  late final TextEditingController _title;
+  late final TextEditingController _description;
+  late final TextEditingController _highlights;
   late PreviewKind _preview;
   bool _storeApplied = false;
   EditInstruction? _editing;
@@ -73,6 +79,9 @@ class _ReadyPostPageState extends State<ReadyPostPage> {
     _baseDescription = _ad.description;
     _price = TextEditingController(text: _ad.suggestedPrice?.toString() ?? '');
     _details = TextEditingController();
+    _title = TextEditingController(text: _ad.title);
+    _description = TextEditingController(text: _ad.description);
+    _highlights = TextEditingController(text: _ad.hashtags.join(' '));
     _text = TextEditingController(text: _ad.toShareText());
     _preview = PreviewKind.forPlatform(widget.args.platform);
   }
@@ -101,6 +110,7 @@ class _ReadyPostPageState extends State<ReadyPostPage> {
       suggestedPrice: _ad.suggestedPrice,
       bestTime: _ad.bestTime,
       source: _ad.source,
+      currency: _ad.currency,
     );
     _text.text = _ad.toShareText();
   }
@@ -110,6 +120,9 @@ class _ReadyPostPageState extends State<ReadyPostPage> {
     _text.dispose();
     _price.dispose();
     _details.dispose();
+    _title.dispose();
+    _description.dispose();
+    _highlights.dispose();
     super.dispose();
   }
 
@@ -124,6 +137,7 @@ class _ReadyPostPageState extends State<ReadyPostPage> {
       suggestedPrice: price,
       bestTime: _ad.bestTime,
       source: _ad.source,
+      currency: _ad.currency,
     );
     _text.text = next.toShareText();
     setState(() => _ad = next);
@@ -133,6 +147,53 @@ class _ReadyPostPageState extends State<ReadyPostPage> {
   String get _postText {
     final t = _text.text.trim();
     return t.isEmpty ? _ad.toShareText() : t;
+  }
+
+  Future<void> _saveEdits() async {
+    final tags = _highlights.text
+        .split(RegExp(r'[\s,]+'))
+        .map((t) => t.replaceAll('#', '').trim())
+        .where((t) => t.isNotEmpty)
+        .toList();
+    final digits = _price.text.replaceAll(RegExp(r'[^0-9]'), '');
+    final next = GeneratedAd(
+      title: _title.text.trim().isEmpty ? _ad.title : _title.text.trim(),
+      description: _description.text.trim().isEmpty
+          ? _ad.description
+          : _description.text.trim(),
+      hashtags: tags,
+      suggestedPrice: int.tryParse(digits),
+      bestTime: _ad.bestTime,
+      source: _ad.source,
+      currency: _ad.currency,
+    );
+    final id = widget.args.historyId;
+    if (id != null) {
+      await AppScope.of(context).history.updateAd(id, next);
+    }
+    if (!mounted) return;
+    setState(() {
+      _ad = next;
+      _baseDescription = next.description;
+      _text.text = next.toShareText();
+    });
+    _snack(Copy.of(context).pick('انحفظ التعديل', 'Changes saved'));
+  }
+
+  void _openReel() {
+    final image = widget.args.imageBytes;
+    if (image == null) return;
+    final price = _ad.suggestedPrice == null
+        ? ''
+        : priceLine(
+            _ad.suggestedPrice!,
+            _ad.currency,
+            english: Copy.of(context).english,
+          );
+    Navigator.of(context).pushNamed(
+      AppRoutes.reel,
+      arguments: ReelArgs(image: image, title: _ad.title, price: price),
+    );
   }
 
   Future<void> _copy() async {
@@ -367,6 +428,38 @@ class _ReadyPostPageState extends State<ReadyPostPage> {
               ),
             ),
             const SizedBox(height: 20),
+            LaqtaTextField(
+              controller: _title,
+              label: Copy.of(context).pick('العنوان', 'Title'),
+            ),
+            const SizedBox(height: 10),
+            LaqtaTextField(
+              controller: _description,
+              label: Copy.of(context).pick('الوصف', 'Description'),
+              minLines: 3,
+              maxLines: 6,
+            ),
+            const SizedBox(height: 10),
+            LaqtaTextField(
+              controller: _highlights,
+              label: Copy.of(context).pick('أبرز النقاط والهاشتاقات', 'Highlights and hashtags'),
+            ),
+            const SizedBox(height: 10),
+            ChunkyButton(
+              label: Copy.of(context).pick('احفظ التعديل', 'Save changes'),
+              height: 46,
+              onPressed: _saveEdits,
+            ),
+            if (widget.args.imageBytes != null) ...[
+              const SizedBox(height: 8),
+              ChunkyButton(
+                label: Copy.of(context).pick('اصنع ريلز من الصورة', 'Make a reel from the photo'),
+                variant: ChunkyVariant.navy,
+                height: 46,
+                onPressed: _openReel,
+              ),
+            ],
+            const SizedBox(height: 16),
             const SectionTitle(AppStrings.postText),
             AnimatedOpacity(
               duration: const Duration(milliseconds: 150),

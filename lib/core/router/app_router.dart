@@ -5,6 +5,7 @@ import 'package:laqta/features/onboarding/onboarding_page.dart';
 import 'package:laqta/features/plans/plans_page.dart';
 import 'package:laqta/features/profile/profile_page.dart';
 import 'package:laqta/features/snap_post/ready_post_page.dart';
+import 'package:laqta/features/snap_post/reel_page.dart';
 import 'package:laqta/features/snap_post/snap_page.dart';
 import 'package:laqta/features/settings/settings_page.dart';
 import 'package:laqta/features/video_captions/video_editor_page.dart';
@@ -36,6 +37,9 @@ abstract final class AppRouter {
         page = VideoEditorPage(
           args: video is VideoEditorArgs ? video : const VideoEditorArgs(),
         );
+      case AppRoutes.reel:
+        final reel = settings.arguments;
+        page = reel is ReelArgs ? ReelPage(args: reel) : const AppShell();
       case AppRoutes.settings:
         final section = settings.arguments;
         page = SettingsPage(

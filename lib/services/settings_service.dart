@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:laqta/core/l10n/ad_locale.dart';
 import 'package:laqta/services/api_config.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -36,6 +37,7 @@ class SettingsService extends ChangeNotifier {
   static const _themeKey = 'theme_dark';
   static const _notifKey = 'notifications';
   static const _adLangKey = 'default_ad_language';
+  static const _currencyKey = 'default_ad_currency';
   static const _toneKey = 'default_tone';
   static const _usageKey = 'points_usage';
   final SharedPreferences _prefs;
@@ -67,14 +69,28 @@ class SettingsService extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Default language of generated ad copy: `ar` or `en`.
+  /// Dialect of generated ad copy. Older `ar` / `en` values still load.
+  String get adDialect => normalizeDialect(_prefs.getString(_adLangKey));
+
+  /// Broad language kept for older callers: Arabic dialects stay `ar`.
   String get adLanguage {
-    final v = _prefs.getString(_adLangKey);
-    return v == 'en' ? 'en' : 'ar';
+    final dialect = adDialect;
+    if (dialect.startsWith('en')) return 'en';
+    if (dialect.startsWith('ar')) return 'ar';
+    return dialect;
   }
 
-  Future<void> setAdLanguage(String code) async {
-    await _prefs.setString(_adLangKey, code == 'en' ? 'en' : 'ar');
+  Future<void> setAdLanguage(String code) => setAdDialect(code);
+
+  Future<void> setAdDialect(String code) async {
+    await _prefs.setString(_adLangKey, normalizeDialect(code));
+    notifyListeners();
+  }
+
+  String get adCurrency => normalizeCurrency(_prefs.getString(_currencyKey));
+
+  Future<void> setAdCurrency(String code) async {
+    await _prefs.setString(_currencyKey, normalizeCurrency(code));
     notifyListeners();
   }
 

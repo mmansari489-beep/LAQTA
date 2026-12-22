@@ -78,7 +78,7 @@ class _VideoEditorPageState extends State<VideoEditorPage> {
     super.didChangeDependencies();
     if (_seeded) return;
     _seeded = true;
-    _language = AppScope.of(context).settings.adLanguage;
+    _language = AppScope.of(context).settings.adDialect;
     final clip = _clip;
     if (clip != null) _openClip(clip);
   }
@@ -159,6 +159,7 @@ class _VideoEditorPageState extends State<VideoEditorPage> {
         final result = await services.ads.videoEdit(
           mode: mode,
           language: _language,
+          currency: services.settings.adCurrency,
           tone: services.settings.defaultTone,
           platform: 'tiktok',
           plan: services.credits.plan,
@@ -390,13 +391,13 @@ class _VideoEditorPageState extends State<VideoEditorPage> {
                 children: [
                   ChoiceTag(
                     label: copy.arabicSpeech,
-                    selected: _language == 'ar',
-                    onTap: () => setState(() => _language = 'ar'),
+                    selected: _language.startsWith('ar'),
+                    onTap: () => setState(() => _language = 'ar-SA'),
                   ),
                   ChoiceTag(
                     label: copy.foreignSpeech,
-                    selected: _language == 'en',
-                    onTap: () => setState(() => _language = 'en'),
+                    selected: _language.startsWith('en'),
+                    onTap: () => setState(() => _language = 'en-US'),
                   ),
                 ],
               ),

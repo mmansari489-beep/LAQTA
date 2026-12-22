@@ -96,6 +96,20 @@ test('video edit charges 10 for AI and 5 for manual, in demo mode', () =>
     assert.ok(aiJson.edit?.captions?.length);
   }));
 
+test('prompt follows the chosen dialect and currency', () => {
+  const prompt = buildPrompt({
+    platform: 'haraj',
+    tone: 'saudi',
+    language: 'ar-EG',
+    currency: 'EGP',
+    hasImage: true,
+  });
+  assert.match(prompt, /المصرية/);
+  assert.match(prompt, /EGP/);
+  assert.equal(validate({ platform: 'haraj', language: 'fr', currency: 'eur' }).value.language, 'fr');
+  assert.equal(validate({ platform: 'haraj', language: 'fr', currency: 'eur' }).value.currency, 'EUR');
+});
+
 test('validate + prompt + normalize', () => {
   assert.equal(validate({ platform: 'x' }).error, 'invalid_platform');
   const v = validate({ platform: 'snap', tone: 'funny', imageBase64: 'data:image/jpeg;base64,AAAA' });

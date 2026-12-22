@@ -117,17 +117,18 @@ const NICHE_GUIDE = {
   general: 'القالب: عام. سمِّ الغرض وحالته الظاهرة.',
 };
 
-export function buildPrompt({ platform, tone, hint, previous, instruction, hasImage, language, niche, shop }) {
+export function buildPrompt({ platform, tone, hint, previous, instruction, hasImage, language, currency, niche, shop }) {
+  const dialect = normalizeDialect(language);
+  const money = normalizeCurrency(currency);
   const lines = [
-    'أنت كاتب إعلانات سعودي محترف داخل تطبيق «LAQTA» لأصحاب المحلات والبياعين وصنّاع المحتوى.',
+    'أنت كاتب إعلانات محترف داخل تطبيق «LAQTA» لأصحاب المحلات والبياعين وصنّاع المحتوى.',
     hasImage
       ? 'انظر إلى الصورة المرفقة وحدّد الغرض بدقة (النوع، الماركة إن ظهرت، اللون، الحالة الظاهرة). لا تخترع مواصفات أو ماركات غير ظاهرة، وإذا غير متأكد قل «حسب الصورة».'
       : 'ما فيه صورة؛ اعتمد على التفاصيل النصية فقط.',
     `المنصة المطلوبة — ${PLATFORM_GUIDE[platform]}`,
     `النبرة — ${TONE_GUIDE[tone]}`,
-    language === 'en'
-      ? 'اكتب العنوان والوصف والهاشتاقات كلها بالإنجليزية التسويقية الطبيعية. لا تكتب أي جملة عربية.'
-      : 'اكتب بالعربية حسب النبرة المطلوبة.',
+    DIALECT_GUIDE[dialect] || DIALECT_GUIDE['ar-SA'],
+    `العملة المطلوبة للسعر وعبارة الشراء: ${CURRENCY_GUIDE[money]}. اذكر السعر بهذه العملة، واجعل دعوة التواصل مناسبة للهجة.`,
     NICHE_GUIDE[niche] || NICHE_GUIDE.general,
   ];
   if (shop) {
@@ -152,7 +153,7 @@ export function buildPrompt({ platform, tone, hint, previous, instruction, hasIm
     '- صف الحالة بصدق: مستعمل أو صدى أو فاضي أو ملبوس إذا هذا الظاهر. لا تقل «جديد» إلا إذا الشكل يوحي بذلك.',
     '- للتوصيل استخدم «يد بيد» أو «التوصيل على المشتري». لا تكتب «على حساب الباب».',
     '- hashtags: من ٤ إلى ٨ كلمات بدون علامة #، ومناسبة للمنصة (استخدم _ بدل المسافة).',
-    '- suggested_price: رقم صحيح بالريال السعودي لسعر سوق سعودي معقول حسب الحالة الظاهرة، أو null إذا الغرض ما يُباع (مثل منشور تعريفي).',
+    '- suggested_price: رقم صحيح بالعملة المطلوبة لسعر سوق معقول حسب الحالة الظاهرة، أو null إذا الغرض ما يُباع (مثل منشور تعريفي).',
     '- best_time: أفضل وقت للنشر على هذه المنصة بصيغة عربية قصيرة مثل «اليوم 6–9 مساءً».',
     '- إذا طُلبت ترجمة إنجليزية: إنجليزي تسويقي طبيعي (مرحبًا/Hi)، لا تترجم «السلام عليكم» حرفيًا إلى Peace be upon you.',
     'أرجع JSON فقط حسب المخطط، بدون أي شرح أو علامات Markdown.',
@@ -160,7 +161,7 @@ export function buildPrompt({ platform, tone, hint, previous, instruction, hasIm
   return lines.join('\n');
 }
 
-export function demoAd({ platform, tone, plan, previous, instruction, language, shop }) {
+export function demoAd({ platform, tone, plan, previous, instruction, language, currency, shop }) {
   const base = previous || {
     title: 'يد سوني أصلية — استخدام خفيف',
     description:
@@ -201,7 +202,8 @@ export function demoAd({ platform, tone, plan, previous, instruction, language, 
       break;
     default:
   }
-  if (language === 'en' && instruction !== 'shorter' && instruction !== 'stronger' && instruction !== 'funnier') {
+  const latin = String(language || '').startsWith('en') || ['fr', 'es', 'tr'].includes(language);
+  if (latin && instruction !== 'shorter' && instruction !== 'stronger' && instruction !== 'funnier') {
     ad = {
       ...ad,
       title: 'Genuine Sony controller — lightly used',
@@ -214,7 +216,7 @@ export function demoAd({ platform, tone, plan, previous, instruction, language, 
     const contact = [shop.name, shop.tagline, shop.phone].filter(Boolean).join(' · ');
     if (contact) ad = { ...ad, description: `${ad.description}\n${contact}` };
   }
-  return { ...ad, platform, source: 'demo', plan: plan || 'free', model: null };
+  return { ...ad, platform, source: 'demo', plan: plan || 'free', model: null, currency: normalizeCurrency(currency) };
 }
 
 const HEBREW_TO_ARABIC = {
@@ -226,7 +228,7 @@ const HEBREW_TO_ARABIC = {
 /** Arabic copy must not keep Hebrew or other foreign alphabets. */
 export function cleanScript(text, language = 'ar') {
   let out = String(text ?? '');
-  if (language !== 'ar') return out.trim();
+  if (language && language !== 'ar' && !String(language).startsWith('ar')) return out.trim();
   out = out.replace(/[\u0590-\u05FF]/g, (ch) => HEBREW_TO_ARABIC[ch] || '');
   out = out.replace(/[\u0400-\u04FF\u0370-\u03FF\u4E00-\u9FFF\u3040-\u30FF\uAC00-\uD7AF]/g, '');
   return out.replace(/[ \t]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
@@ -243,7 +245,7 @@ export function cleanAd(ad, language = 'ar') {
 }
 
 export function demoVideo({ language, mode, platform, duration }) {
-  const english = language === 'en';
+  const english = String(language || '').startsWith('en') || ['fr', 'es', 'tr'].includes(language);
   const end = Math.max(6, Number(duration) || 8);
   return {
     title: english ? 'Clean product, ready to post' : 'منتج نظيف وجاهز للنشر',
@@ -325,13 +327,55 @@ export function validate(body) {
   const imageBase64 = body.imageBase64 ? String(body.imageBase64).replace(/^data:[^,]+,/, '') : '';
   const mimeType = ['image/jpeg', 'image/png', 'image/webp'].includes(body.mimeType) ? body.mimeType : 'image/jpeg';
   const hint = body.hint ? String(body.hint).slice(0, 500) : '';
-  const language = body.language === 'en' ? 'en' : 'ar';
+  const language = normalizeDialect(body.language);
+  const currency = normalizeCurrency(body.currency);
   const niche = ['general', 'cars', 'electronics', 'realestate', 'birds'].includes(body.niche)
     ? body.niche
     : 'general';
   const shop = cleanShop(body.shop);
-  return { value: { platform, tone, plan, instruction, previous, imageBase64, mimeType, hint, language, niche, shop } };
+  return { value: { platform, tone, plan, instruction, previous, imageBase64, mimeType, hint, language, currency, niche, shop } };
 }
+
+const DIALECTS = ['ar-SA', 'ar-EG', 'ar-LB', 'ar-MA', 'ar', 'en-US', 'en-GB', 'fr', 'es', 'tr'];
+const CURRENCIES = ['SAR', 'AED', 'KWD', 'EGP', 'MAD', 'USD', 'EUR', 'GBP', 'TRY'];
+
+function normalizeDialect(raw) {
+  const value = String(raw || '').trim();
+  if (value === 'en') return 'en-US';
+  if (value === 'ar-SA' || DIALECTS.includes(value)) return value === 'ar-SA' ? 'ar-SA' : value;
+  if (value === 'ar' || value === '') return value === 'ar' ? 'ar' : 'ar-SA';
+  return 'ar-SA';
+}
+
+function normalizeCurrency(raw) {
+  const value = String(raw || 'SAR').trim().toUpperCase();
+  return CURRENCIES.includes(value) ? value : 'SAR';
+}
+
+const DIALECT_GUIDE = {
+  'ar-SA': 'اكتب باللهجة السعودية أو الخليجية الطبيعية، مثل «وش رايك» و«تواصل معي».',
+  'ar-EG': 'اكتب باللهجة المصرية الطبيعية، مثل «إيه رأيك» و«كلمني».',
+  'ar-LB': 'اكتب باللهجة الشامية الطبيعية، مثل «شو رأيك» و«تواصل معي».',
+  'ar-MA': 'اكتب بالدارجة المغربية المفهومة، مع بقاء النص واضح للمشتري.',
+  ar: 'اكتب بالعربية الفصحى الواضحة، بدون لهجة محلية.',
+  'en-US': 'Write natural American English. Use US spelling.',
+  'en-GB': 'Write natural British English. Use UK spelling.',
+  fr: 'Écris en français naturel, adapté à une annonce de vente.',
+  es: 'Escribe en español natural, adecuado para un anuncio de venta.',
+  tr: 'Doğal ve satışa uygun Türkçe yaz.',
+};
+
+const CURRENCY_GUIDE = {
+  SAR: 'ريال سعودي (SAR)',
+  AED: 'درهم إماراتي (AED)',
+  KWD: 'دينار كويتي (KWD)',
+  EGP: 'جنيه مصري (EGP)',
+  MAD: 'درهم مغربي (MAD)',
+  USD: 'دولار أمريكي (USD)',
+  EUR: 'يورو (EUR)',
+  GBP: 'جنيه إسترليني (GBP)',
+  TRY: 'ليرة تركية (TRY)',
+};
 
 function cleanShop(raw) {
   if (!raw || typeof raw !== 'object') return null;
@@ -346,7 +390,8 @@ function cleanShop(raw) {
 export function validateVideo(body) {
   const mode = body?.mode;
   if (mode !== 'ai' && mode !== 'manual') return { error: 'invalid_mode' };
-  const language = body.language === 'en' ? 'en' : 'ar';
+  const language = normalizeDialect(body.language);
+  const currency = normalizeCurrency(body.currency);
   const tone = TONES.includes(body.tone) ? body.tone : 'saudi';
   const platform = PLATFORMS.includes(body.platform) ? body.platform : 'tiktok';
   const plan = PLANS.includes(body.plan) ? body.plan : 'free';
@@ -367,6 +412,7 @@ export function validateVideo(body) {
     value: {
       mode,
       language,
+      currency,
       tone,
       platform,
       plan,
@@ -388,9 +434,7 @@ export function buildVideoPrompt(input) {
     `مدة المقطع تقريباً ${input.duration || 0} ثانية.`,
     `المنصة — ${PLATFORM_GUIDE[input.platform] || PLATFORM_GUIDE.tiktok}`,
     `النبرة — ${TONE_GUIDE[input.tone] || TONE_GUIDE.saudi}`,
-    input.language === 'en'
-      ? 'اكتب كل النصوص بالإنجليزية.'
-      : 'اكتب بالعربية فقط. ممنوع الحروف العبرية (مثل ק ו י). اكتب «تيك توك» بالكاف العربية.',
+    DIALECT_GUIDE[normalizeDialect(input.language)] || DIALECT_GUIDE['ar-SA'],
     input.hint ? `ملاحظة: ${input.hint}` : '',
     'أرجع JSON فيه title و description و hashtags و suggested_price و best_time و edit:',
     'edit.hook جملة افتتاحية قصيرة. edit.captions من 2 إلى 4 كتابات: text, start, end بالثواني, position من top|middle|bottom, size, color من gold|white|navy.',
@@ -603,7 +647,7 @@ async function callGemini(cfg, input) {
     err.status = 502;
     throw err;
   }
-  return { ...normalize(parsed, input.platform), plan: input.plan || 'free', model: ai.model };
+  return { ...normalize(parsed, input.platform), plan: input.plan || 'free', model: ai.model, currency: normalizeCurrency(input.currency) };
 }
 
 export function createApp(overrides = {}) {

@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:image_picker/image_picker.dart';
 import 'package:laqta/core/l10n/app_strings.dart';
+import 'package:laqta/core/l10n/ad_locale.dart';
 import 'package:laqta/core/l10n/copy.dart';
 import 'package:laqta/core/l10n/labels.dart';
 import 'package:laqta/features/video_captions/video_editor_page.dart';
@@ -9,6 +10,7 @@ import 'package:laqta/features/plans/out_of_credits_dialog.dart';
 import 'package:laqta/features/plans/plan_tier.dart';
 import 'package:laqta/core/router/app_routes.dart';
 import 'package:laqta/core/theme/app_colors.dart';
+import 'package:laqta/features/snap_post/models/generated_ad.dart';
 import 'package:laqta/features/snap_post/ready_post_page.dart';
 import 'package:laqta/services/api_client.dart';
 import 'package:laqta/services/app_services.dart';
@@ -38,7 +40,8 @@ class _SnapPageState extends State<SnapPage> {
   PickedPhoto? _photo;
   String _platform = 'haraj';
   String _tone = 'saudi';
-  String _language = 'ar';
+  String _language = 'ar-SA';
+  String _currency = 'SAR';
   String _studio = '';
   String _niche = 'general';
   bool _seeded = false;
@@ -51,7 +54,8 @@ class _SnapPageState extends State<SnapPage> {
     if (_seeded) return;
     _seeded = true;
     final settings = AppScope.of(context).settings;
-    _language = settings.adLanguage;
+    _language = settings.adDialect;
+    _currency = settings.adCurrency;
     _tone = settings.defaultTone;
   }
 
@@ -109,7 +113,7 @@ class _SnapPageState extends State<SnapPage> {
         mime = 'image/png';
       }
       final plan = services.credits.plan;
-      final ad = await services.ads.generate(
+      final generated = await services.ads.generate(
         image: image,
         mimeType: mime,
         platform: _platform,
@@ -117,7 +121,17 @@ class _SnapPageState extends State<SnapPage> {
         plan: plan,
         shop: plan.allowsStoreApply ? services.profile.shopJson : null,
         language: _language,
+        currency: _currency,
         niche: plan.allowsNicheTemplates ? _niche : null,
+      );
+      final ad = GeneratedAd(
+        title: generated.title,
+        description: generated.description,
+        hashtags: generated.hashtags,
+        suggestedPrice: generated.suggestedPrice,
+        bestTime: generated.bestTime,
+        source: generated.source,
+        currency: _currency,
       );
       await services.credits.consume(CreditCosts.photoAd);
       await services.settings.recordUse('photo', CreditCosts.photoAd);
@@ -219,16 +233,26 @@ class _SnapPageState extends State<SnapPage> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              ChoiceTag(
-                label: Copy.of(context).arabicSpeech,
-                selected: _language == 'ar',
-                onTap: () => setState(() => _language = 'ar'),
-              ),
-              ChoiceTag(
-                label: Copy.of(context).foreignSpeech,
-                selected: _language == 'en',
-                onTap: () => setState(() => _language = 'en'),
-              ),
+              for (final id in adDialects)
+                ChoiceTag(
+                  label: dialectLabel(id, english: Copy.of(context).english),
+                  selected: _language == id,
+                  onTap: () => setState(() => _language = id),
+                ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          SectionTitle(Copy.of(context).pick('العملة', 'Currency')),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final id in adCurrencies)
+                ChoiceTag(
+                  label: id,
+                  selected: _currency == id,
+                  onTap: () => setState(() => _currency = id),
+                ),
             ],
           ),
           const SizedBox(height: 20),

@@ -1,3 +1,5 @@
+import 'package:laqta/core/l10n/ad_locale.dart';
+
 /// Result of POST /v1/ads/generate (snake_case JSON from the proxy).
 class GeneratedAd {
   const GeneratedAd({
@@ -7,6 +9,7 @@ class GeneratedAd {
     this.suggestedPrice,
     this.bestTime,
     this.source,
+    this.currency = 'SAR',
   });
 
   final String title;
@@ -17,6 +20,9 @@ class GeneratedAd {
 
   /// "gemini" or "demo" (proxy running without a key).
   final String? source;
+
+  /// Currency the price was written in, such as SAR or AED.
+  final String currency;
 
   bool get isDemo => source == 'demo';
 
@@ -32,7 +38,7 @@ class GeneratedAd {
     if (suggestedPrice != null) {
       b
         ..writeln()
-        ..writeln('السعر: $suggestedPrice ريال');
+        ..writeln(priceLine(suggestedPrice!, currency, english: false));
     }
     if (hashtags.isNotEmpty) {
       b
@@ -54,6 +60,7 @@ class GeneratedAd {
       suggestedPrice: price is num ? price.round() : null,
       bestTime: json['best_time'] as String?,
       source: json['source'] as String?,
+      currency: normalizeCurrency(json['currency'] as String?),
     );
   }
 
@@ -64,5 +71,6 @@ class GeneratedAd {
     'suggested_price': suggestedPrice,
     'best_time': bestTime,
     'source': source,
+    'currency': currency,
   };
 }

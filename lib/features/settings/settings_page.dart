@@ -1,5 +1,6 @@
 import 'package:laqta/core/l10n/app_strings.dart';
 import 'package:laqta/features/settings/legal_open.dart';
+import 'package:laqta/core/l10n/ad_locale.dart';
 import 'package:laqta/core/l10n/copy.dart';
 import 'package:laqta/core/l10n/labels.dart';
 import 'package:laqta/core/router/app_routes.dart';
@@ -340,16 +341,27 @@ class _AdsSection extends StatelessWidget {
             spacing: 8,
             runSpacing: 8,
             children: [
-              ChoiceTag(
-                label: copy.arabicSpeech,
-                selected: settings.adLanguage == 'ar',
-                onTap: () => settings.setAdLanguage('ar'),
-              ),
-              ChoiceTag(
-                label: copy.foreignSpeech,
-                selected: settings.adLanguage == 'en',
-                onTap: () => settings.setAdLanguage('en'),
-              ),
+              for (final id in adDialects)
+                ChoiceTag(
+                  label: dialectLabel(id, english: copy.english),
+                  selected: settings.adDialect == id,
+                  onTap: () => settings.setAdDialect(id),
+                ),
+            ],
+          ),
+          const SizedBox(height: 18),
+          Text(copy.pick('العملة', 'Currency'), style: const TextStyle(fontWeight: FontWeight.w900)),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final id in adCurrencies)
+                ChoiceTag(
+                  label: id,
+                  selected: settings.adCurrency == id,
+                  onTap: () => settings.setAdCurrency(id),
+                ),
             ],
           ),
           const SizedBox(height: 18),

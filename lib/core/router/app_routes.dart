@@ -12,4 +12,5 @@ abstract final class AppRoutes {
   static const editor = '/editor';
   static const plans = '/plans';
   static const settings = '/settings';
+  static const reel = '/reel';
 }

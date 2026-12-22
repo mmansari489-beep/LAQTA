@@ -37,7 +37,7 @@ class ToolsPage extends StatelessWidget {
     }
 
     void setLang(String code) {
-      settings.setAdLanguage(code);
+      settings.setAdDialect(code == 'en' ? 'en-US' : 'ar-SA');
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
@@ -90,7 +90,7 @@ class ToolsPage extends StatelessWidget {
                 copy.toolSpeechSub,
                 () => setLang('ar'),
                 rtl: rtl,
-                selected: settings.adLanguage == 'ar',
+                selected: settings.adDialect.startsWith('ar'),
               ),
               _Tile(
                 Icons.translate_rounded,
@@ -98,7 +98,7 @@ class ToolsPage extends StatelessWidget {
                 copy.toolSpeechSub,
                 () => setLang('en'),
                 rtl: rtl,
-                selected: settings.adLanguage == 'en',
+                selected: settings.adDialect.startsWith('en'),
               ),
             ],
           ),

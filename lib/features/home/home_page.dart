@@ -393,7 +393,7 @@ class _QuickTools extends StatelessWidget {
     }
 
     void setLang(String code) {
-      settings.setAdLanguage(code);
+      settings.setAdDialect(code == 'en' ? 'en-US' : 'ar-SA');
       final msg = code == 'en'
           ? copy.languageSetForeign
           : copy.languageSetArabic;
@@ -417,14 +417,14 @@ class _QuickTools extends StatelessWidget {
           copy.toolArabic,
           copy.toolArabicOutcome,
           () => setLang('ar'),
-          selected: settings.adLanguage == 'ar',
+          selected: settings.adDialect.startsWith('ar'),
         ),
         _Tool(
           Icons.translate_rounded,
           copy.toolForeign,
           copy.toolForeignOutcome,
           () => setLang('en'),
-          selected: settings.adLanguage == 'en',
+          selected: settings.adDialect.startsWith('en'),
         ),
       ],
     );

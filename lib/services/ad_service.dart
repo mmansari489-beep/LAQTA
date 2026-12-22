@@ -30,13 +30,15 @@ class AdService {
     required String tone,
     required PlanTier plan,
     Map<String, dynamic>? shop,
-    String language = 'ar',
+    String language = 'ar-SA',
+    String currency = 'SAR',
     String? niche,
   }) async {
     final json = await _client.postJson('/v1/ads/generate', {
       'platform': platform,
       'tone': tone,
-      'language': language == 'en' ? 'en' : 'ar',
+      'language': language,
+      'currency': currency,
       // The proxy maps the plan to a Gemini model (stronger plan, stronger AI).
       'plan': plan.id,
       if (niche != null && niche.isNotEmpty) 'niche': niche,
@@ -55,10 +57,14 @@ class AdService {
     required String platform,
     required String tone,
     required PlanTier plan,
+    String language = 'ar-SA',
+    String currency = 'SAR',
   }) async {
     final json = await _client.postJson('/v1/ads/generate', {
       'platform': platform,
       'tone': tone,
+      'language': language,
+      'currency': currency,
       'plan': plan.id,
       'previous': {
         'title': previous.title,
@@ -78,6 +84,7 @@ class AdService {
         suggestedPrice: previous.suggestedPrice,
         bestTime: ad.bestTime ?? previous.bestTime,
         source: ad.source,
+        currency: previous.currency,
       );
     }
     return ad;
@@ -101,10 +108,12 @@ class AdService {
     String? hint,
     double? duration,
     List<Uint8List> frames = const [],
+    String currency = 'SAR',
   }) async {
     final json = await _client.postJson('/v1/video/edit', {
       'mode': mode,
-      'language': language == 'en' ? 'en' : 'ar',
+      'language': language,
+      'currency': currency,
       'tone': tone,
       'platform': platform,
       'plan': plan.id,
