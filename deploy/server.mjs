@@ -76,19 +76,26 @@ function legalFile(pathname) {
   return file;
 }
 
-function sendFile(res, file) {
-  const type = types[extname(file).toLowerCase()] || 'application/octet-stream';
+const noStore = 'no-store, no-cache, must-revalidate';
+
+function cacheHeaders(file) {
   const base = file.slice(file.lastIndexOf('/') + 1);
-  const headers = { 'content-type': type };
-  // The shell must revalidate so a new deploy replaces the cached loading screen.
   if (
     base === 'index.html' ||
+    base === 'version.json' ||
+    base === 'flutter_bootstrap.js' ||
+    base === 'manifest.json' ||
     base === 'laqta-shell-sw.js' ||
-    base.startsWith('laqta-')
+    base === 'flutter_service_worker.js'
   ) {
-    headers['cache-control'] = 'no-cache';
+    return { 'cache-control': noStore, pragma: 'no-cache', expires: '0' };
   }
-  res.writeHead(200, headers);
+  return {};
+}
+
+function sendFile(res, file) {
+  const type = types[extname(file).toLowerCase()] || 'application/octet-stream';
+  res.writeHead(200, { 'content-type': type, ...cacheHeaders(file) });
   createReadStream(file).pipe(res);
 }
 
@@ -103,7 +110,10 @@ const server = http.createServer((req, res) => {
       return;
     }
     if (req.method === 'HEAD') {
-      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+      res.writeHead(200, {
+        'content-type': 'text/html; charset=utf-8',
+        'cache-control': noStore,
+      });
       res.end();
       return;
     }
@@ -123,7 +133,8 @@ const server = http.createServer((req, res) => {
   }
   if (!existsSync(file) || statSync(file).isDirectory()) file = join(webRoot, 'index.html');
   if (req.method === 'HEAD') {
-    res.writeHead(200);
+    const type = types[extname(file).toLowerCase()] || 'application/octet-stream';
+    res.writeHead(200, { 'content-type': type, ...cacheHeaders(file) });
     res.end();
     return;
   }

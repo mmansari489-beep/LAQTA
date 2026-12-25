@@ -30,6 +30,7 @@
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
+  <meta name="laqta-build" content="LAQTA_BUILD">
   <title>LAQTA</title>
   <link rel="manifest" href="manifest.json">
   <style>
@@ -49,6 +50,21 @@
       transition: opacity 500ms ease;
     }
     #laqta-boot.is-done { opacity: 0; pointer-events: none; }
+    #laqta-update {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: 24px;
+      z-index: 10000;
+      display: none;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: #F7BF2C;
+      color: #0C234F;
+      font: 800 16px/1.4 Tahoma, "Noto Naskh Arabic", "Segoe UI", sans-serif;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0,0,0,.25);
+    }
     .laqta-logo { position: relative; width: 168px; height: 168px; }
     .laqta-logo img {
       position: absolute;
@@ -77,6 +93,7 @@
   </style>
 </head>
 <body>
+  <div id="laqta-update" role="status" aria-live="polite"></div>
   <div id="laqta-boot" lang="ar" dir="rtl" role="status" aria-live="polite">
     <div class="laqta-logo">
       <img class="laqta-plate" src="icons/laqta-plate.png" alt="">
@@ -109,16 +126,73 @@
       }
       window.addEventListener('flutter-first-frame', hideBoot);
 
+      var localBuild = (document.querySelector('meta[name="laqta-build"]') || {}).content || '';
+      function englishUi() {
+        try {
+          var raw = localStorage.getItem('flutter.app_language') || '';
+          return raw.indexOf('en') !== -1;
+        } catch (e) {
+          return false;
+        }
+      }
+      function showUpdating() {
+        var toast = document.getElementById('laqta-update');
+        if (!toast) return;
+        var en = englishUi();
+        toast.dir = en ? 'ltr' : 'rtl';
+        toast.textContent = en ? 'Updating LAQTA to the latest version…' : 'جاري تحديث LAQTA لآخر نسخة…';
+        toast.style.display = 'block';
+      }
+      function reloadFor(build) {
+        if (!build || build === 'LAQTA_BUILD') return;
+        if (sessionStorage.getItem('laqta-updated-to') === build) return;
+        sessionStorage.setItem('laqta-updated-to', build);
+        showUpdating();
+        setTimeout(function () { location.reload(); }, 700);
+      }
+      function checkVersion() {
+        if (!localBuild || localBuild === 'LAQTA_BUILD') return;
+        fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
+          .then(function (res) { return res.ok ? res.json() : null; })
+          .then(function (data) {
+            var remote = data && (data.build || data.version);
+            if (remote && remote !== localBuild) reloadFor(String(remote));
+          })
+          .catch(function () {});
+      }
+      checkVersion();
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') checkVersion();
+      });
+      window.addEventListener('focus', checkVersion);
+
       if (!('serviceWorker' in navigator)) return;
+      var hadController = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (!hadController) {
+          hadController = true;
+          return;
+        }
+        var stamp = sessionStorage.getItem('laqta-sw-reload-at');
+        if (stamp && Date.now() - Number(stamp) < 15000) return;
+        sessionStorage.setItem('laqta-sw-reload-at', String(Date.now()));
+        showUpdating();
+        location.reload();
+      });
       var orig = navigator.serviceWorker.register.bind(navigator.serviceWorker);
       navigator.serviceWorker.register = function (scriptURL, options) {
         var url = String(scriptURL);
         if (url.indexOf('flutter_service_worker') !== -1) {
-          return orig('laqta-shell-sw.js', { scope: './' });
+          return orig('laqta-shell-sw.js', { scope: './', updateViaCache: 'none' });
         }
         return orig(scriptURL, options);
       };
-      orig('laqta-shell-sw.js', { scope: './' }).catch(function () {});
+      orig('laqta-shell-sw.js', { scope: './', updateViaCache: 'none' }).then(function (reg) {
+        if (reg && reg.update) reg.update();
+        document.addEventListener('visibilitychange', function () {
+          if (document.visibilityState === 'visible' && reg.update) reg.update();
+        });
+      }).catch(function () {});
       navigator.serviceWorker.getRegistrations().then(function (regs) {
         regs.forEach(function (reg) {
           var worker = reg.active || reg.waiting || reg.installing;
