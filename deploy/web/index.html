@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <!--
+    If you are serving your web app in a path other than the root, change the
+    href value below to reflect the base path you are serving from.
+
+    The path provided below has to start and end with a slash "/" in order for
+    it to work correctly.
+
+    For more details:
+    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
+
+    This is a placeholder for base href that will be replaced by the value of
+    the `--base-href` argument provided to `flutter build`.
+  -->
+  <base href="/">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="LAQTA — صوّر وانشر">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="LAQTA">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <meta name="laqta-build" content="c01364b-2026-12-25T10:48:20.186Z">
+  <title>LAQTA</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    html, body { margin: 0; background: #0C234F; }
+    #laqta-boot {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      background: #0C234F;
+      color: #F7BF2C;
+      font-family: Tahoma, "Noto Naskh Arabic", "Segoe UI", sans-serif;
+      transition: opacity 500ms ease;
+    }
+    #laqta-boot.is-done { opacity: 0; pointer-events: none; }
+    #laqta-update {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: 24px;
+      z-index: 10000;
+      display: none;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: #F7BF2C;
+      color: #0C234F;
+      font: 800 16px/1.4 Tahoma, "Noto Naskh Arabic", "Segoe UI", sans-serif;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0,0,0,.25);
+    }
+    .laqta-logo { position: relative; width: 168px; height: 168px; }
+    .laqta-logo img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .laqta-frame { animation: laqta-spin 7s linear infinite; }
+    .laqta-mark { animation: laqta-pulse 2.2s ease-in-out infinite; }
+    #laqta-boot p {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+    @keyframes laqta-spin { to { transform: rotate(360deg); } }
+    @keyframes laqta-pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .laqta-frame, .laqta-mark { animation: none; }
+      #laqta-boot { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="laqta-update" role="status" aria-live="polite"></div>
+  <div id="laqta-boot" lang="ar" dir="rtl" role="status" aria-live="polite">
+    <div class="laqta-logo">
+      <img class="laqta-plate" src="icons/laqta-plate.png" alt="">
+      <img class="laqta-frame" src="icons/laqta-frame.png" alt="">
+      <img class="laqta-mark" src="icons/laqta-mark.png" alt="">
+    </div>
+    <p>جاري فتح LAQTA…</p>
+  </div>
+  <script>
+    (function () {
+      var boot = document.getElementById('laqta-boot');
+      function hideBoot() {
+        if (!boot || boot.dataset.done) return;
+        boot.dataset.done = '1';
+        var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduced) {
+          boot.remove();
+          return;
+        }
+        boot.style.pointerEvents = 'none';
+        var fade = boot.animate(
+          [{ opacity: 1 }, { opacity: 0 }],
+          { duration: 520, easing: 'ease', fill: 'forwards' },
+        );
+        var drop = function () {
+          if (boot.parentNode) boot.parentNode.removeChild(boot);
+        };
+        fade.onfinish = drop;
+        setTimeout(drop, 700);
+      }
+      window.addEventListener('flutter-first-frame', hideBoot);
+
+      var localBuild = (document.querySelector('meta[name="laqta-build"]') || {}).content || '';
+      function englishUi() {
+        try {
+          var raw = localStorage.getItem('flutter.app_language') || '';
+          return raw.indexOf('en') !== -1;
+        } catch (e) {
+          return false;
+        }
+      }
+      function showUpdating() {
+        var toast = document.getElementById('laqta-update');
+        if (!toast) return;
+        var en = englishUi();
+        toast.dir = en ? 'ltr' : 'rtl';
+        toast.textContent = en ? 'Updating LAQTA to the latest version…' : 'جاري تحديث LAQTA لآخر نسخة…';
+        toast.style.display = 'block';
+      }
+      function reloadFor(build) {
+        if (!build || build === 'LAQTA_BUILD') return;
+        if (sessionStorage.getItem('laqta-updated-to') === build) return;
+        sessionStorage.setItem('laqta-updated-to', build);
+        showUpdating();
+        setTimeout(function () { location.reload(); }, 700);
+      }
+      function checkVersion() {
+        if (!localBuild || localBuild === 'LAQTA_BUILD') return;
+        fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
+          .then(function (res) { return res.ok ? res.json() : null; })
+          .then(function (data) {
+            var remote = data && (data.build || data.version);
+            if (remote && remote !== localBuild) reloadFor(String(remote));
+          })
+          .catch(function () {});
+      }
+      checkVersion();
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') checkVersion();
+      });
+      window.addEventListener('focus', checkVersion);
+
+      if (!('serviceWorker' in navigator)) return;
+      var hadController = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (!hadController) {
+          hadController = true;
+          return;
+        }
+        var stamp = sessionStorage.getItem('laqta-sw-reload-at');
+        if (stamp && Date.now() - Number(stamp) < 15000) return;
+        sessionStorage.setItem('laqta-sw-reload-at', String(Date.now()));
+        showUpdating();
+        location.reload();
+      });
+      var orig = navigator.serviceWorker.register.bind(navigator.serviceWorker);
+      navigator.serviceWorker.register = function (scriptURL, options) {
+        var url = String(scriptURL);
+        if (url.indexOf('flutter_service_worker') !== -1) {
+          return orig('laqta-shell-sw.js', { scope: './', updateViaCache: 'none' });
+        }
+        return orig(scriptURL, options);
+      };
+      orig('laqta-shell-sw.js', { scope: './', updateViaCache: 'none' }).then(function (reg) {
+        if (reg && reg.update) reg.update();
+        document.addEventListener('visibilitychange', function () {
+          if (document.visibilityState === 'visible' && reg.update) reg.update();
+        });
+      }).catch(function () {});
+      navigator.serviceWorker.getRegistrations().then(function (regs) {
+        regs.forEach(function (reg) {
+          var worker = reg.active || reg.waiting || reg.installing;
+          var url = worker ? worker.scriptURL : '';
+          if (url.indexOf('flutter_service_worker') !== -1) reg.unregister();
+        });
+      }).catch(function () {});
+    })();
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
