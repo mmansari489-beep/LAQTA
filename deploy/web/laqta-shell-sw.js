@@ -1,6 +1,6 @@
-/* Laqta app shell. Repeat visits can paint the loading screen while Render wakes.
-   A new deploy replaces this file; the browser checks it on navigation. */
-const VERSION = 'laqta-shell-v1';
+/* LAQTA app shell. A new worker activates immediately and HTML stays network-first
+   so a fresh deploy is not stuck behind an old cached build. */
+const VERSION = 'laqta-shell-v2';
 const INDEX = 'index.html';
 const SHELL = [
   INDEX,
@@ -11,7 +11,10 @@ const SHELL = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(VERSION).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()),
+    caches
+      .open(VERSION)
+      .then((cache) => cache.addAll(SHELL))
+      .then(() => self.skipWaiting()),
   );
 });
 
@@ -38,6 +41,18 @@ function isShellImage(pathname) {
   );
 }
 
+function isFresh(pathname) {
+  return (
+    pathname === '/' ||
+    pathname.endsWith('/index.html') ||
+    pathname.endsWith('/version.json') ||
+    pathname.endsWith('/flutter_bootstrap.js') ||
+    pathname.endsWith('/manifest.json') ||
+    pathname.endsWith('/laqta-shell-sw.js') ||
+    pathname.endsWith('/flutter_service_worker.js')
+  );
+}
+
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET') return;
@@ -51,30 +66,27 @@ self.addEventListener('fetch', (event) => {
   ) {
     return;
   }
-  if (url.pathname.endsWith('/laqta-shell-sw.js')) return;
 
   const navigation =
-    request.mode === 'navigate' || url.pathname === '/' || url.pathname.endsWith('/index.html');
-  if (!navigation && !isShellImage(url.pathname)) return;
+    request.mode === 'navigate' ||
+    url.pathname === '/' ||
+    url.pathname.endsWith('/index.html');
+  const fresh = navigation || isFresh(url.pathname);
+  if (!fresh && !isShellImage(url.pathname)) return;
 
   event.respondWith(
     (async () => {
       const cache = await caches.open(VERSION);
       const key = navigation ? INDEX : request;
-      const cached = await cache.match(key);
-      const network = fetch(request)
-        .then((response) => {
-          if (response && response.ok) cache.put(key, response.clone());
-          return response;
-        })
-        .catch(() => null);
-      if (!navigation) return cached || (await network) || fetch(request);
-
-      const slow = new Promise((resolve) => setTimeout(() => resolve('slow'), 1200));
-      const winner = await Promise.race([network, slow]);
-      if (winner && winner !== 'slow') return winner;
-      if (cached) return cached;
-      return (await network) || Response.error();
+      try {
+        const response = await fetch(request, { cache: 'no-store' });
+        if (response && response.ok) cache.put(key, response.clone());
+        return response;
+      } catch (err) {
+        const cached = await cache.match(key);
+        if (cached) return cached;
+        throw err;
+      }
     })(),
   );
 });

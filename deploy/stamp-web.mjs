@@ -21,6 +21,9 @@ version.git = sha;
 writeFileSync(versionPath, `${JSON.stringify(version)}\n`);
 
 const indexPath = join(dir, 'index.html');
-const html = readFileSync(indexPath, 'utf8').replaceAll('LAQTA_BUILD', build);
+const html = readFileSync(indexPath, 'utf8').replace(
+  /<meta name="laqta-build" content="[^"]*">/,
+  `<meta name="laqta-build" content="${build}">`,
+);
 writeFileSync(indexPath, html);
 process.stdout.write(`stamped ${build}\n`);
