@@ -134,7 +134,7 @@ class Copy {
   String get useVideoManual => pick('تعديل فيديو يدوي', 'Manual video edit');
   String get pointsUnit => pick('نقاط', 'pts');
   String get supportTitle => pick('الدعم', 'Support');
-  static const contactEmail = 'LAQTA000@gmail.com';
+  static const contactEmail = 'laqta1100@gmail.com';
 
   String get supportBody => pick(
     'راسلنا على $contactEmail ونرد عليك.',

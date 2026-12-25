@@ -95836,7 +95836,7 @@ M(a){var s=null
 return new A.bx(250,s,A.b7(A.b([A.c0(s,B.T0,B.v,s,s,new A.ca(B.n,s,s,A.c7(24),s,s,B.ab),s,88,s,s,s,s,88),B.cJ,B.aCc],t.p),B.w,s,B.p,B.aW),s)}}
 A.aT3.prototype={
 $1(a){var s=null,r=this.a
-return A.aU8(B.I,A.dh(A.b7(A.b([B.axw,B.aq,B.axT,B.bt,A.cY(!1,56,s,s,"\u0634\u0648\u0641 \u0627\u0644\u0628\u0627\u0642\u0627\u062a",new A.aT0(a,r),B.d9),B.aq,A.cY(!1,48,s,s,"\u0634\u062d\u0646 \u0631\u0635\u064a\u062f",new A.aT1(a,r),B.dH),B.aq,A.cY(!1,48,s,s,"\u0628\u0639\u062f\u064a\u0646",new A.aT2(a),B.dH)],t.p),B.a1,s,B.p,B.aW),B.n,s,B.jR,20))},
+return A.aU8(B.I,A.dh(A.b7(A.b([B.axw,B.aq,B.axU,B.bt,A.cY(!1,56,s,s,"\u0634\u0648\u0641 \u0627\u0644\u0628\u0627\u0642\u0627\u062a",new A.aT0(a,r),B.d9),B.aq,A.cY(!1,48,s,s,"\u0634\u062d\u0646 \u0631\u0635\u064a\u062f",new A.aT1(a,r),B.dH),B.aq,A.cY(!1,48,s,s,"\u0628\u0639\u062f\u064a\u0646",new A.aT2(a),B.dH)],t.p),B.a1,s,B.p,B.aW),B.n,s,B.jR,20))},
 $S:117}
 A.aT0.prototype={
 $0(){A.ce(this.a,!1).dZ()
@@ -96346,7 +96346,7 @@ $0(){return this.a.vS(!0)},
 $S:0}
 A.a5l.prototype={
 M(a){var s,r,q,p,o,n=null,m=A.b8(a),l=a.Y(t.I).w===B.aa,k=m.a,j=A.ac(k?"Support":"\u0627\u0644\u062f\u0639\u0645",n,n,n,n,B.eU,n,n),i=t.p
-j=A.dh(A.b7(A.b([j,B.bH,A.ac(k?"Email LAQTA000@gmail.com and we will reply.":"\u0631\u0627\u0633\u0644\u0646\u0627 \u0639\u0644\u0649 LAQTA000@gmail.com \u0648\u0646\u0631\u062f \u0639\u0644\u064a\u0643.",n,n,n,n,B.L5,n,n),B.c0,B.axZ],i),B.a1,n,B.p,B.r),B.h,new A.aGN(),B.bb,20)
+j=A.dh(A.b7(A.b([j,B.bH,A.ac(k?"Email laqta1100@gmail.com and we will reply.":"\u0631\u0627\u0633\u0644\u0646\u0627 \u0639\u0644\u0649 laqta1100@gmail.com \u0648\u0646\u0631\u062f \u0639\u0644\u064a\u0643.",n,n,n,n,B.L5,n,n),B.c0,B.axT],i),B.a1,n,B.p,B.r),B.h,new A.aGN(),B.bb,20)
 s=k?"Privacy policy":"\u0633\u064a\u0627\u0633\u0629 \u0627\u0644\u062e\u0635\u0648\u0635\u064a\u0629"
 r=k?"Public page /privacy-policy":"\u0627\u0644\u0635\u0641\u062d\u0629 \u0627\u0644\u0639\u0627\u0645\u0629 /privacy-policy"
 q=k?"Delete account and data":"\u062d\u0630\u0641 \u0627\u0644\u062d\u0633\u0627\u0628 \u0648\u0627\u0644\u0628\u064a\u0627\u0646\u0627\u062a"
@@ -96355,7 +96355,7 @@ o=k?"Terms of use":"\u0634\u0631\u0648\u0637 \u0627\u0644\u0627\u0633\u062a\u062
 k=k?"Public page /terms":"\u0627\u0644\u0635\u0641\u062d\u0629 \u0627\u0644\u0639\u0627\u0645\u0629 /terms"
 return A.b7(A.b([j,B.am,new A.lc(B.SA,s,r,new A.aGO(),l,n),new A.lc(B.tZ,q,p,new A.aGP(),l,n),new A.lc(B.Su,o,k,new A.aGQ(),l,n)],i),B.w,n,B.p,B.r)}}
 A.aGN.prototype={
-$0(){return A.aSG("mailto:LAQTA000@gmail.com")},
+$0(){return A.aSG("mailto:laqta1100@gmail.com")},
 $S:0}
 A.aGO.prototype={
 $0(){return A.aSG("/privacy-policy")},
@@ -96721,7 +96721,7 @@ o=j.gahC()
 p.push(A.dx(B.ae,A.b([new A.vN("\u0623\u0642\u0635\u0631",B.RF,f,o,i),new A.vN("\u0623\u0642\u0648\u0649",B.RG,f,o,i),new A.vN("\u0623\u0636\u062d\u0643",B.RE,f,o,i),new A.vN("\u0628\u0627\u0644\u0625\u0646\u062c\u0644\u064a\u0632\u064a",B.RD,f,o,i)],r),B.ar,8,8))
 p.push(B.bH)
 p.push(B.ay8)
-if(g)B.b.J(p,A.b([B.bh,B.axX],r))
+if(g)B.b.J(p,A.b([B.bh,B.axY],r))
 f=j.ax
 if(f!=null)B.b.J(p,A.b([B.bh,A.dh(A.cy(A.b([B.u3,B.dq,A.cI(A.ac(f,i,i,i,i,B.cj,i,i),1)],r),B.w,B.p,B.r,0,i),B.h,i,B.bb,20)],r))
 return new A.tO("\u0644"+s,"\u0627\u0644\u0625\u0639\u0644\u0627\u0646 \u062c\u0627\u0647\u0632",A.ayV(A.b7(p,B.c4,i,B.p,B.r),B.Rm),q,i)}}
@@ -118295,8 +118295,8 @@ B.Tc=new A.dt(B.hL,54,null,null,null)
 B.aq=new A.bx(null,8,null,null)
 B.aR=new A.hZ(800)
 B.cj=new A.r(!0,null,null,null,null,null,null,B.aR,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.axY=new A.bS("\u0635\u0648\u0651\u0631 \u0627\u0644\u063a\u0631\u0636 \u0623\u0648 \u0627\u062e\u062a\u0631 \u0635\u0648\u0631\u0629 \u0645\u0646 \u0627\u0644\u0645\u0639\u0631\u0636",null,B.cj,null,null,null,null,null,null)
-B.ZK=s([B.Tc,B.aq,B.axY],t.p)
+B.axZ=new A.bS("\u0635\u0648\u0651\u0631 \u0627\u0644\u063a\u0631\u0636 \u0623\u0648 \u0627\u062e\u062a\u0631 \u0635\u0648\u0631\u0629 \u0645\u0646 \u0627\u0644\u0645\u0639\u0631\u0636",null,B.cj,null,null,null,null,null,null)
+B.ZK=s([B.Tc,B.aq,B.axZ],t.p)
 B.PE=new A.mI(B.aP,B.p,B.aW,B.w,null,B.cL,null,0,B.ZK,null)
 B.nu=new A.jo(8,"liveTextInput")
 B.nj=new A.jn("liveTextInput",B.nu)
@@ -122151,11 +122151,11 @@ B.al7=new A.nn(1,null)
 B.al8=new A.Y_(0,"portrait")
 B.al9=new A.Y_(1,"landscape")
 B.eU=new A.r(!0,null,null,null,null,null,16,B.a9,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.axW=new A.bS("\u0646\u0643\u062a\u0628 \u0644\u0643 \u0643\u0644 \u0634\u064a\u0621",null,B.eU,null,null,null,null,null,null)
+B.axX=new A.bS("\u0646\u0643\u062a\u0628 \u0644\u0643 \u0643\u0644 \u0634\u064a\u0621",null,B.eU,null,null,null,null,null,null)
 B.KE=new A.bx(null,2,null,null)
 B.atk=new A.r(!0,null,null,null,null,null,13,B.dS,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
 B.axR=new A.bS("\u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0648\u0627\u0644\u0648\u0635\u0641 \u0648\u0627\u0644\u0647\u0627\u0634\u062a\u0627\u0642\u0627\u062a\u060c \u0648\u062d\u062a\u0649 \u0633\u0639\u0631 \u0645\u0642\u062a\u0631\u062d \u0644\u062d\u0631\u0627\u062c.",null,B.atk,null,null,null,null,null,null)
-B.WF=s([B.axW,B.KE,B.axR],t.p)
+B.WF=s([B.axX,B.KE,B.axR],t.p)
 B.PC=new A.mI(B.aP,B.p,B.r,B.a1,null,B.cL,null,0,B.WF,null)
 B.RU=new A.iE(1,B.cA,B.PC,null)
 B.e4=new A.bx(10,null,null,null)
@@ -122630,10 +122630,10 @@ B.axO=new A.bS("\u0637\u0644\u0639\u062a \u0645\u0646 \u062d\u0633\u0627\u0628\u
 B.ari=new A.jW(B.axO,null,null,null,null,null,null,null,null,null,null,null,null,B.bB,!1,null,null,null,B.L,null)
 B.axS=new A.bS("\u0647\u0644\u0627 \u0641\u064a\u0643! \u062f\u062e\u0644\u062a \u0628\u0646\u062c\u0627\u062d",null,null,null,null,null,null,null,null)
 B.arj=new A.jW(B.axS,null,null,null,null,null,null,null,null,null,null,null,null,B.bB,!1,null,null,null,B.L,null)
-B.axV=new A.bS("\u0627\u062e\u062a\u0631 \u0635\u0648\u0631\u0629 \u0623\u0648\u0644 \u0639\u0634\u0627\u0646 \u0646\u0643\u062a\u0628 \u0644\u0643 \u0627\u0644\u0625\u0639\u0644\u0627\u0646",null,null,null,null,null,null,null,null)
-B.ark=new A.jW(B.axV,null,null,null,null,null,null,null,null,null,null,null,null,B.bB,!1,null,null,null,B.L,null)
-B.axU=new A.bS("\u0627\u0646\u062d\u0641\u0638\u062a \u0628\u064a\u0627\u0646\u0627\u062a \u0645\u062d\u0644\u0643",null,null,null,null,null,null,null,null)
-B.arl=new A.jW(B.axU,null,null,null,null,null,null,null,null,null,null,null,null,B.bB,!1,null,null,null,B.L,null)
+B.axW=new A.bS("\u0627\u062e\u062a\u0631 \u0635\u0648\u0631\u0629 \u0623\u0648\u0644 \u0639\u0634\u0627\u0646 \u0646\u0643\u062a\u0628 \u0644\u0643 \u0627\u0644\u0625\u0639\u0644\u0627\u0646",null,null,null,null,null,null,null,null)
+B.ark=new A.jW(B.axW,null,null,null,null,null,null,null,null,null,null,null,null,B.bB,!1,null,null,null,B.L,null)
+B.axV=new A.bS("\u0627\u0646\u062d\u0641\u0638\u062a \u0628\u064a\u0627\u0646\u0627\u062a \u0645\u062d\u0644\u0643",null,null,null,null,null,null,null,null)
+B.arl=new A.jW(B.axV,null,null,null,null,null,null,null,null,null,null,null,null,B.bB,!1,null,null,null,B.L,null)
 B.axI=new A.bS("\u0645\u0627 \u0642\u062f\u0631\u0646\u0627 \u0646\u062d\u0630\u0641 \u062d\u0633\u0627\u0628\u0643 \u0627\u0644\u062d\u064a\u0646\u060c \u0628\u064a\u0627\u0646\u0627\u062a\u0643 \u0632\u064a \u0645\u0627 \u0647\u064a. \u062a\u0623\u0643\u062f \u0645\u0646 \u0627\u0644\u0646\u062a \u0648\u062c\u0631\u0651\u0628 \u0645\u0631\u0629 \u062b\u0627\u0646\u064a\u0629",null,null,null,null,null,null,null,null)
 B.arm=new A.jW(B.axI,null,null,null,null,null,null,null,null,null,null,null,null,B.bB,!1,null,null,null,B.L,null)
 B.axB=new A.bS("\u062a\u0645 \u0627\u0644\u062d\u0630\u0641\u060c \u0648\u0627\u0646\u0645\u0633\u062d\u062a \u0628\u064a\u0627\u0646\u0627\u062a\u0643",null,null,null,null,null,null,null,null)
@@ -123098,10 +123098,10 @@ B.OQ=new A.M(0.8,1,1,1,B.i)
 B.atL=new A.r(!0,B.OQ,null,null,null,null,12,B.ai,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
 B.axL=new A.bS("\u0627\u0644\u062d\u064a\u0646",null,B.atL,null,null,null,null,null,null)
 B.axP=new A.bS("\u0627\u0644\u0644\u064a \u062a\u0643\u062a\u0628\u0647 \u0647\u0646\u0627 \u0647\u0648 \u0627\u0644\u0644\u064a \u064a\u0646\u0633\u062e \u0648\u064a\u062a\u0634\u0627\u0631\u0643.",null,B.iK,null,null,null,null,null,null)
+B.axT=new A.bS("laqta1100@gmail.com",null,B.L7,null,B.j,null,null,null,null)
 B.avV=new A.r(!0,null,null,null,null,null,null,B.dS,null,null,null,null,1.5,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.axT=new A.bS("\u0645\u0642\u064a\u0627\u0633 \u0627\u0644\u0627\u0633\u062a\u062e\u062f\u0627\u0645 \u0648\u0635\u0644 \u0644\u0644\u0646\u0647\u0627\u064a\u0629. \u0634\u0648\u0641 \u0627\u0644\u0628\u0627\u0642\u0627\u062a \u0639\u0634\u0627\u0646 \u062a\u0643\u0645\u0644.",null,B.avV,null,null,null,null,null,null)
-B.axX=new A.bS("\u0646\u0639\u062f\u0651\u0644 \u0644\u0643 \u0627\u0644\u0625\u0639\u0644\u0627\u0646\u2026",null,B.cj,null,null,null,null,null,null)
-B.axZ=new A.bS("LAQTA000@gmail.com",null,B.L7,null,B.j,null,null,null,null)
+B.axU=new A.bS("\u0645\u0642\u064a\u0627\u0633 \u0627\u0644\u0627\u0633\u062a\u062e\u062f\u0627\u0645 \u0648\u0635\u0644 \u0644\u0644\u0646\u0647\u0627\u064a\u0629. \u0634\u0648\u0641 \u0627\u0644\u0628\u0627\u0642\u0627\u062a \u0639\u0634\u0627\u0646 \u062a\u0643\u0645\u0644.",null,B.avV,null,null,null,null,null,null)
+B.axY=new A.bS("\u0646\u0639\u062f\u0651\u0644 \u0644\u0643 \u0627\u0644\u0625\u0639\u0644\u0627\u0646\u2026",null,B.cj,null,null,null,null,null,null)
 B.ay0=new A.bS("\u063a\u064a\u0651\u0631 \u0627\u0644\u0631\u0642\u0645",null,B.cj,null,null,null,null,null,null)
 B.avb=new A.r(!0,B.ep,null,null,null,null,16,B.aR,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
 B.ay1=new A.bS("\u062a\u062e\u0637\u0651\u064a",null,B.avb,null,null,null,null,null,null)
