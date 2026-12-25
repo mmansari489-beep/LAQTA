@@ -177,6 +177,17 @@ class FakeAuthBackend implements AuthBackend {
       _signIn(email: 'ahmed@example.com');
 
   @override
+  Future<AppUser> signInWithEmail(String email, String password) async =>
+      _signIn(email: email);
+
+  @override
+  Future<AppUser> signUpWithEmail(String email, String password) async =>
+      _signIn(email: email);
+
+  @override
+  Future<void> sendPasswordReset(String email) async {}
+
+  @override
   Future<void> signOut() async => current = null;
 
   int deleted = 0;

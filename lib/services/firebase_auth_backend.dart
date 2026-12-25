@@ -2,15 +2,30 @@ import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:laqta/core/l10n/app_strings.dart';
+import 'package:laqta/firebase_options.dart';
 import 'package:laqta/services/auth_service.dart';
 
-/// Starts Firebase if `android/app/google-services.json` was built in.
-/// Without it (today) this returns false and the app runs guest-only.
+/// Starts Firebase on web with the public project config.
+/// Android and other platforms stay guest-only until google-services.json exists.
 Future<bool> initFirebase() async {
   try {
-    if (Firebase.apps.isEmpty) await Firebase.initializeApp();
+    if (Firebase.apps.isEmpty) {
+      if (kIsWeb) {
+        await Firebase.initializeApp(options: DefaultFirebaseOptions.web);
+      } else {
+        await Firebase.initializeApp();
+      }
+    }
+    if (kIsWeb) {
+      try {
+        await FirebaseAuth.instance.getRedirectResult();
+      } on Object {
+        // No pending Google redirect.
+      }
+    }
     return true;
   } on Object {
     return false;
@@ -127,7 +142,99 @@ class FirebaseAuthBackend implements AuthBackend {
       );
 
   @override
+  Future<AppUser> signInWithEmail(String email, String password) async {
+    try {
+      final current = _auth.currentUser;
+      final credential = EmailAuthProvider.credential(
+        email: email,
+        password: password,
+      );
+      if (current != null && current.isAnonymous) {
+        return await _signInOrLink(credential);
+      }
+      final result = await _auth.signInWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+      return _map(result.user)!;
+    } on FirebaseAuthException catch (e) {
+      throw AuthFailure(_message(e.code));
+    }
+  }
+
+  @override
+  Future<AppUser> signUpWithEmail(String email, String password) async {
+    try {
+      final current = _auth.currentUser;
+      if (current != null && current.isAnonymous) {
+        final linked = await current.linkWithCredential(
+          EmailAuthProvider.credential(email: email, password: password),
+        );
+        return _map(linked.user)!;
+      }
+      final result = await _auth.createUserWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+      return _map(result.user)!;
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'email-already-in-use' ||
+          e.code == 'credential-already-in-use') {
+        return await signInWithEmail(email, password);
+      }
+      throw AuthFailure(_message(e.code));
+    }
+  }
+
+  @override
+  Future<void> sendPasswordReset(String email) async {
+    try {
+      await _auth.sendPasswordResetEmail(email: email);
+    } on FirebaseAuthException catch (e) {
+      throw AuthFailure(_message(e.code));
+    }
+  }
+
+  @override
   Future<AppUser> signInWithGoogle() async {
+    if (kIsWeb) {
+      try {
+        final provider = GoogleAuthProvider();
+        final current = _auth.currentUser;
+        final UserCredential result;
+        if (current != null && current.isAnonymous) {
+          try {
+            result = await current.linkWithPopup(provider);
+          } on FirebaseAuthException catch (e) {
+            if (e.code == 'credential-already-in-use' ||
+                e.code == 'email-already-in-use') {
+              return _map((await _auth.signInWithPopup(provider)).user)!;
+            }
+            if (e.code == 'popup-blocked') {
+              await _auth.signInWithRedirect(provider);
+              throw const AuthFailure(AppStrings.loginCancelled, cancelled: true);
+            }
+            rethrow;
+          }
+        } else {
+          try {
+            result = await _auth.signInWithPopup(provider);
+          } on FirebaseAuthException catch (e) {
+            if (e.code == 'popup-blocked') {
+              await _auth.signInWithRedirect(provider);
+              throw const AuthFailure(AppStrings.loginCancelled, cancelled: true);
+            }
+            rethrow;
+          }
+        }
+        return _map(result.user)!;
+      } on FirebaseAuthException catch (e) {
+        if (e.code == 'popup-closed-by-user' || e.code == 'cancelled-popup-request') {
+          throw const AuthFailure(AppStrings.loginCancelled, cancelled: true);
+        }
+        throw AuthFailure(_message(e.code));
+      }
+    }
     final google = GoogleSignIn.instance;
     try {
       if (!_googleReady) {
@@ -186,6 +293,11 @@ class FirebaseAuthBackend implements AuthBackend {
     'too-many-requests' || 'quota-exceeded' => AppStrings.errLoginBusy,
     'network-request-failed' => AppStrings.errNetwork,
     'operation-not-allowed' => AppStrings.loginNotReady,
+    'invalid-email' => 'اكتب بريد صحيح',
+    'user-not-found' || 'wrong-password' || 'invalid-credential' =>
+      'البريد أو كلمة المرور غير صحيحة',
+    'weak-password' => 'كلمة المرور قصيرة، استخدم ٦ أحرف على الأقل',
+    'email-already-in-use' => 'هذا البريد مسجّل، سجّل دخولك',
     _ => AppStrings.errLogin,
   };
 }

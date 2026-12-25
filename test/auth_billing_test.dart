@@ -150,9 +150,9 @@ void main() {
       expect(find.text(AppStrings.guestMode), findsOneWidget);
       await tapText(tester, AppStrings.signIn);
       expect(find.text(AppStrings.tryAsGuest), findsNothing);
-      await tester.enterText(find.byType(TextField), '0512345678');
+      await tester.enterText(find.byKey(const ValueKey('phone-field')), '0512345678');
       await tapText(tester, AppStrings.sendCode);
-      await tester.enterText(find.byType(TextField), '123456');
+      await tester.enterText(find.byKey(const ValueKey('otp-field')), '123456');
       await tapText(tester, AppStrings.confirmCode);
 
       expect(fake.linked, isTrue);
@@ -174,22 +174,22 @@ void main() {
         handler: ledgerProxy(balance: 300, plan: 'pro'),
       );
       await boot(tester, services);
-      await tester.enterText(find.byType(TextField), '0112');
+      await tester.enterText(find.byKey(const ValueKey('phone-field')), '0112');
       await tapText(tester, AppStrings.sendCode);
       expect(find.text(AppStrings.errPhoneInvalid), findsOneWidget);
       expect(fake.smsSent, 0);
 
-      await tester.enterText(find.byType(TextField), '05 1234 5678');
+      await tester.enterText(find.byKey(const ValueKey('phone-field')), '05 1234 5678');
       await tapText(tester, AppStrings.sendCode);
       expect(fake.lastPhone, '+966512345678');
       expect(find.text(AppStrings.otpSentTo), findsOneWidget);
 
-      await tester.enterText(find.byType(TextField), '000000');
+      await tester.enterText(find.byKey(const ValueKey('otp-field')), '000000');
       await tapText(tester, AppStrings.confirmCode);
       expect(find.text(AppStrings.errOtpInvalid), findsOneWidget);
       expect(services.auth.isSignedIn, isFalse);
 
-      await tester.enterText(find.byType(TextField), '123456');
+      await tester.enterText(find.byKey(const ValueKey('otp-field')), '123456');
       await tapText(tester, AppStrings.confirmCode);
       expect(services.auth.isSignedIn, isTrue);
       expect(find.text(AppStrings.profileSetupTitle), findsWidgets);

@@ -72,6 +72,10 @@ abstract class AuthBackend {
   /// Google account picker; links the guest when there is one.
   Future<AppUser> signInWithGoogle();
 
+  Future<AppUser> signInWithEmail(String email, String password);
+  Future<AppUser> signUpWithEmail(String email, String password);
+  Future<void> sendPasswordReset(String email);
+
   Future<void> signOut();
 
   /// Deletes the identity (Firebase user) itself, then signs out.
@@ -98,6 +102,15 @@ class NoAuthBackend implements AuthBackend {
       Future.error(const AuthFailure(AppStrings.loginNotReady));
   @override
   Future<AppUser> signInWithGoogle() =>
+      Future.error(const AuthFailure(AppStrings.loginNotReady));
+  @override
+  Future<AppUser> signInWithEmail(String email, String password) =>
+      Future.error(const AuthFailure(AppStrings.loginNotReady));
+  @override
+  Future<AppUser> signUpWithEmail(String email, String password) =>
+      Future.error(const AuthFailure(AppStrings.loginNotReady));
+  @override
+  Future<void> sendPasswordReset(String email) =>
       Future.error(const AuthFailure(AppStrings.loginNotReady));
   @override
   Future<void> signOut() async {}
@@ -178,6 +191,34 @@ class AuthService extends ChangeNotifier {
     final u = await backend.signInWithGoogle();
     await _signedIn();
     return u;
+  }
+
+  Future<AppUser> signInWithEmail(String email, String password) async {
+    final clean = email.trim();
+    if (!clean.contains('@') || password.length < 6) {
+      throw const AuthFailure('اكتب البريد وكلمة مرور من ٦ أحرف على الأقل');
+    }
+    final u = await backend.signInWithEmail(clean, password);
+    await _signedIn();
+    return u;
+  }
+
+  Future<AppUser> signUpWithEmail(String email, String password) async {
+    final clean = email.trim();
+    if (!clean.contains('@') || password.length < 6) {
+      throw const AuthFailure('اكتب البريد وكلمة مرور من ٦ أحرف على الأقل');
+    }
+    final u = await backend.signUpWithEmail(clean, password);
+    await _signedIn();
+    return u;
+  }
+
+  Future<void> sendPasswordReset(String email) async {
+    final clean = email.trim();
+    if (!clean.contains('@')) {
+      throw const AuthFailure('اكتب بريد صحيح');
+    }
+    await backend.sendPasswordReset(clean);
   }
 
   Future<void> _signedIn() async {

@@ -160,6 +160,13 @@ class HistoryService extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Replace local history after a cloud hydrate. Media stays as stored.
+  Future<void> replaceAll(List<HistoryEntry> items) async {
+    _items = items.take(maxItems).toList();
+    await _save();
+    notifyListeners();
+  }
+
   Future<void> clear() async {
     _items = [];
     await _prefs.remove(_key);

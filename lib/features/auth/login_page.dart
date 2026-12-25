@@ -1,4 +1,5 @@
 import 'package:laqta/core/l10n/app_strings.dart';
+import 'package:laqta/core/l10n/copy.dart';
 import 'package:laqta/core/router/app_routes.dart';
 import 'package:laqta/core/theme/app_colors.dart';
 import 'package:laqta/services/app_services.dart';
@@ -21,11 +22,14 @@ class LoginPage extends StatefulWidget {
   State<LoginPage> createState() => _LoginPageState();
 }
 
-enum _Busy { none, phone, otp, google, guest }
+enum _Busy { none, phone, otp, google, guest, email, reset }
 
 class _LoginPageState extends State<LoginPage> {
   final _phone = TextEditingController();
   final _otp = TextEditingController();
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  bool _signUp = false;
   String? _verificationId;
   int? _resendToken;
   String _sentTo = '';
@@ -36,6 +40,8 @@ class _LoginPageState extends State<LoginPage> {
   void dispose() {
     _phone.dispose();
     _otp.dispose();
+    _email.dispose();
+    _password.dispose();
     super.dispose();
   }
 
@@ -77,6 +83,32 @@ class _LoginPageState extends State<LoginPage> {
   Future<void> _confirm() => _run(_Busy.otp, () async {
     await AppScope.of(context).auth.confirmPhone(_verificationId!, _otp.text);
     await _done();
+  });
+
+  Future<void> _emailAuth() => _run(_Busy.email, () async {
+    final auth = AppScope.of(context).auth;
+    if (_signUp) {
+      await auth.signUpWithEmail(_email.text, _password.text);
+    } else {
+      await auth.signInWithEmail(_email.text, _password.text);
+    }
+    await _done();
+  });
+
+  Future<void> _reset() => _run(_Busy.reset, () async {
+    await AppScope.of(context).auth.sendPasswordReset(_email.text);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            Copy.of(context).english
+                ? 'Check your email for the reset link.'
+                : 'افتح بريدك، أرسلنا رابط تغيير كلمة المرور.',
+          ),
+        ),
+      );
   });
 
   Future<void> _google() => _run(_Busy.google, () async {
@@ -161,6 +193,47 @@ class _LoginPageState extends State<LoginPage> {
               ),
               if (auth.available) ...[
               const SizedBox(height: 22),
+              LaqtaTextField(
+                key: const ValueKey('email-field'),
+                controller: _email,
+                label: Copy.of(context).pick('البريد', 'Email'),
+                hint: 'name@email.com',
+                keyboardType: TextInputType.emailAddress,
+                ltr: true,
+              ),
+              const SizedBox(height: 10),
+              LaqtaTextField(
+                key: const ValueKey('password-field'),
+                controller: _password,
+                label: Copy.of(context).pick('كلمة المرور', 'Password'),
+                hint: '••••••',
+                ltr: true,
+              ),
+              const SizedBox(height: 10),
+              ChunkyButton(
+                label: _signUp
+                    ? Copy.of(context).pick('إنشاء حساب', 'Create account')
+                    : Copy.of(context).pick('دخول بالبريد', 'Sign in with email'),
+                busy: _busy == _Busy.email,
+                onPressed: _emailAuth,
+              ),
+              TextButton(
+                onPressed: () => setState(() => _signUp = !_signUp),
+                child: Text(
+                  _signUp
+                      ? Copy.of(context).pick('عندي حساب', 'I already have an account')
+                      : Copy.of(context).pick('حساب جديد', 'New account'),
+                  style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.w800),
+                ),
+              ),
+              TextButton(
+                onPressed: _busy == _Busy.none ? _reset : null,
+                child: Text(
+                  Copy.of(context).pick('نسيت كلمة المرور', 'Forgot password'),
+                  style: const TextStyle(color: AppColors.white, fontWeight: FontWeight.w700),
+                ),
+              ),
+              const SizedBox(height: 12),
               OutlineBox(
                 radius: 22,
                 padding: const EdgeInsets.all(18),
@@ -224,6 +297,7 @@ class _LoginPageState extends State<LoginPage> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       LaqtaTextField(
+        key: const ValueKey('phone-field'),
         controller: _phone,
         label: AppStrings.phoneLabel,
         hint: AppStrings.phoneHint,
@@ -259,6 +333,7 @@ class _LoginPageState extends State<LoginPage> {
       ),
       const SizedBox(height: 12),
       LaqtaTextField(
+        key: const ValueKey('otp-field'),
         controller: _otp,
         label: AppStrings.otpLabel,
         hint: AppStrings.otpHint,

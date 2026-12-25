@@ -10,6 +10,7 @@ import 'package:laqta/services/api_client.dart';
 import 'package:laqta/services/history_service.dart';
 import 'package:laqta/services/image_service.dart';
 import 'package:laqta/services/profile_service.dart';
+import 'package:laqta/services/cloud_sync.dart';
 import 'package:laqta/services/credit_service.dart';
 import 'package:laqta/services/settings_service.dart';
 import 'package:material_ui/material_ui.dart';
@@ -27,6 +28,7 @@ class AppServices {
     required this.auth,
     required this.account,
     required this.billing,
+    this.cloud,
   }) {
     // Sign-in / sign-out → sync the server ledger and pending purchases.
     auth.addListener(() {
@@ -53,6 +55,7 @@ class AppServices {
   final AuthService auth;
   final AccountApi account;
   final BillingService billing;
+  CloudSync? cloud;
 
   /// `GET /v1/me`: when the proxy owns the ledger, mirror its plan + balance;
   /// otherwise (guest without Firebase, dev proxy) keep counting locally.
@@ -110,6 +113,16 @@ class AppServices {
     );
     unawaited(billing.init().then((_) => billing.restore()));
     unawaited(services.refreshAccount());
+    if (firebase) {
+      final cloud = CloudSync(
+        auth: auth,
+        history: services.history,
+        profile: services.profile,
+        settings: settings,
+      );
+      services.cloud = cloud;
+      cloud.start();
+    }
     return services;
   }
 }

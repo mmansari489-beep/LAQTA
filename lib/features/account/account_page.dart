@@ -328,6 +328,17 @@ class _SessionCard extends StatelessWidget {
               textDirection: label.startsWith('+') ? TextDirection.ltr : null,
               style: const TextStyle(fontWeight: FontWeight.w800),
             ),
+          if (signedIn)
+            Text(
+              AppScope.of(context).cloud?.message == null
+                  ? (Copy.of(context).english
+                        ? 'Synced to cloud'
+                        : 'متزامن مع السحابة')
+                  : (Copy.of(context).english
+                        ? 'Cloud sync is not ready. Your data stays on this device.'
+                        : 'تعذّرت المزامنة الآن. بياناتك محفوظة على جهازك.'),
+              style: const TextStyle(fontWeight: FontWeight.w700, height: 1.4),
+            ),
           if (!signedIn)
             Text(
               !auth.available
